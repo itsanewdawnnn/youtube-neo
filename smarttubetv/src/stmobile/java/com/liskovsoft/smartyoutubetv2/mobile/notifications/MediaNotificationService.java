@@ -40,7 +40,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 public class MediaNotificationService extends Service {
     private static final String TAG = MediaNotificationService.class.getSimpleName();
     private static final int NOTIFICATION_ID = MediaNotificationService.class.hashCode();
-    private static final String CHANNEL_ID = "com.codesculptor.smartertube_media";
+    private static final String CHANNEL_ID = "com.youtubeneo.app_media";
     private static final String EXTRA_SESSION_TOKEN = "media_session_token";
     private static final String ACTION_UPDATE = "smartertube.media.UPDATE";
     private static final String ACTION_PREVIOUS = "smartertube.media.PREVIOUS";

@@ -2,7 +2,7 @@
 <resources>
     <!-- Phone (stmobile) flavor strings. Kept separate from src/main so upstream merges stay clean. -->
     <!-- Override the launcher name for the phone build (src/main ships it as "SmartTube"). -->
-    <string name="app_name" translatable="false">SmarterTube</string>
+    <string name="app_name" translatable="false">YouTube Neo</string>
     <string name="mobile_signin_instructions">Tap Continue below. A browser opens inside the app — sign in to your Google account, check the code matches, and tap Allow. Then come back here; this screen will close once Google confirms.</string>
     <string name="mobile_signin_code_label">Your sign-in code</string>
     <string name="mobile_signin_continue">Continue in browser</string>
@@ -36,11 +36,11 @@
     <string name="mobile_about_link_discord">Community on Discord</string>
     <string name="mobile_about_share_text">SmarterTube, a companion to SmartTube for phones and tablets: %1$s</string>
     <string name="mobile_about_no_browser">No app can open this link: %1$s</string>
-    <string name="mobile_about_url_report" translatable="false">https://github.com/CodeSculptor/SmarterTube/issues/new</string>
+    <string name="mobile_about_url_report" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/issues/new</string>
     <string name="mobile_about_url_telegram" translatable="false">https://t.me/SmarterTubeApp</string>
     <string name="mobile_about_url_discord" translatable="false">https://discord.gg/kVCkEWvEjt</string>
     <string name="mobile_about_url_upstream" translatable="false">https://github.com/yuliskov/SmartTube</string>
-    <string name="mobile_about_url_fork" translatable="false">https://github.com/CodeSculptor/SmarterTube</string>
+    <string name="mobile_about_url_fork" translatable="false">https://github.com/itsanewdawnnn/youtube-neo</string>
     <string name="mobile_about_check_updates">Check for updates</string>
     <string name="mobile_about_checking">Checking…</string>
     <string name="mobile_about_up_to_date">You\'re up to date (%1$s).</string>
@@ -57,9 +57,9 @@
     <string name="mobile_update_details_title">Update available: %1$s</string>
     <string name="mobile_update_details_no_notes">A newer version of SmarterTube is available.</string>
     <string name="mobile_update_later">Later</string>
-    <string name="mobile_about_url_releases" translatable="false">https://github.com/CodeSculptor/SmarterTube/releases</string>
+    <string name="mobile_about_url_releases" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/releases</string>
     <!-- GitHub releases LIST endpoint (not /releases/latest, which hides prereleases/betas). -->
-    <string name="mobile_about_url_releases_api" translatable="false">https://api.github.com/repos/CodeSculptor/SmarterTube/releases?per_page=30</string>
+    <string name="mobile_about_url_releases_api" translatable="false">https://api.github.com/repos/itsanewdawnnn/youtube-neo/releases?per_page=30</string>
 
     <!-- Settings search -->
     <string name="mobile_settings_search_hint">Search settings</string>
@@ -153,7 +153,7 @@
 
     <!-- Opt-in anonymous stats (usage heartbeat + crash reports). See mobile/stats/StatsReporter. -->
     <!-- Base URL of the fork's stats Worker (stats-worker/ in the repo). Empty = feature dormant. -->
-    <string name="mobile_stats_endpoint" translatable="false">https://smartertube-stats.codesculptor.workers.dev</string>
+    <string name="mobile_stats_endpoint" translatable="false"></string>
     <string name="mobile_stats_title">Anonymous stats</string>
     <string name="mobile_stats_prompt_title">Help improve SmarterTube?</string>
     <string name="mobile_stats_details">SmarterTube can send the developer:\n\n• an anonymous \"app was used today\" count, at most once a day\n• crash reports (code locations only)\n\nEach includes just the app version and Android version, plus a coarse label for how you installed the app (for example F-Droid, Obtainium or a downloaded APK). Crash reports also include the phone model.\n\nNever sent: your account, videos, channels, searches or any ID that could identify you.\n\nYou can change this any time in Settings → Anonymous stats.</string>

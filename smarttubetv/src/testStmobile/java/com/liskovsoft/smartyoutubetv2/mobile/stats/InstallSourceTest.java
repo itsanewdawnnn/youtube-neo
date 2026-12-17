@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 public class InstallSourceTest {
-    private static final String OWN = "com.codesculptor.smartertube";
+    private static final String OWN = "com.youtubeneo.app";
 
     @Test
     public void mapsKnownInstallers() {
