@@ -6,6 +6,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
+import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 
@@ -85,11 +86,17 @@ public abstract class MobileActivity extends MotherActivity {
         return false;
     }
 
+    /** Optional container for the mini-player bar (e.g. above a bottom navigation). */
+    @Nullable
+    protected ViewGroup miniPlayerHost() {
+        return null;
+    }
+
     @Override
     protected void onPostCreate(@Nullable Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
         if (hostsMiniPlayer()) {
-            mMiniPlayerBar = MiniPlayerBar.attach(this);
+            mMiniPlayerBar = MiniPlayerBar.attach(this, miniPlayerHost());
         }
         // After the subclass's setContentView. A no-op unless the OS draws us edge-to-edge (#37).
         if (appliesSystemBarInsets()) {

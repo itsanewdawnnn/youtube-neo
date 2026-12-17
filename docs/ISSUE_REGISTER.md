@@ -64,18 +64,20 @@ tidak diperbaiki sekarang).
 |---|---|---|---|---|
 | E-30 | Tab Home menampilkan pesan sign-in setelah aplikasi dimulai ulang | Dua panggilan muat Home beruntun (restore fragmen + panggilan shell); request pertama diinterupsi; pengguna guest melihat SignInError | Guard `mSelectedSectionId` di `MobileBrowseFragment`; fallback Home → Music untuk guest tanpa riwayat di `MobileBrowseActivity.homeSectionId()` | **Selesai** |
 | E-31 | Create sheet menggeser bottom nav dan terpotong | Overlay sheet berada di dalam `LinearLayout` vertikal root | Root `mobile_browse_activity.xml` diubah menjadi `FrameLayout`; konten LinearLayout dan overlay sejajar | **Selesai** |
-| E-32 | Bottom nav ganda tidak seragam di dalam pemutar | Pemutar lama masih punya bottom nav internal (Home, Shorts, Subscriptions, Playlists, You) | Selaraskan dengan shell baru saat pemutar dirapikan (Fase 4) | **Terbuka** |
-| E-33 | Tab Shorts baru menampilkan grid, belum langsung pemutar Shorts | Grid section Shorts dari presenter; pemutar Shorts tetap dibuka dari kartu | Pertimbangkan buka Shorts pertama / pindah ke pemutar penuh saat tab ditekan | **Terbuka** |
-| E-34 | Mini-player tampil di bawah bottom nav | `MiniPlayerBar.attach()` menambah bar di kolom vertikal setelah seluruh layar | Posisikan mini-player di atas bottom nav | **Terbuka** |
+| E-32 | Bottom nav ganda tidak seragam di dalam pemutar | Pemutar lama masih punya bottom nav internal (Home, Shorts, Subscriptions, Playlists, You) | Bottom nav pemutar diselaraskan: Home/Shorts/Create/Subscriptions/You, ikon & label sama dengan shell, item aktif diwarnai; tab memakai permintaan satu-kali ke `MobileBrowseActivity` | **Selesai** (diuji emulator) |
+| E-33 | Tab Shorts baru menampilkan grid, belum langsung pemutar Shorts | Grid section Shorts dari presenter; pemutar Shorts tetap dibuka dari kartu | `MobileBrowseFragment.openShortsFeed()` memuat `TYPE_SHORTS` lalu membuka Short pertama lewat jalur klik kartu yang sama | **Selesai** (diuji emulator) |
+| E-34 | Mini-player tampil di bawah bottom nav | `MiniPlayerBar.attach()` menambah bar di kolom vertikal setelah seluruh layar | `MiniPlayerBar.attach(activity, host)` + `MobileActivity.miniPlayerHost()`; shell menyediakan `yn_mini_player_host` di atas bottom nav | **Selesai** (diuji emulator) |
 | E-35 | Sisa branding lama | 9 string `SmarterTube`, ikon launcher, tema `Theme.SmarterTube.*`, README/PRIVACY | Lanjutkan branding di tahap penyempurnaan | **Terbuka** |
 | E-37 | Layar khusus Profile/Playlist/History/Notifications belum dibuat | Implementasi pertama memakai section/dialog lama yang sudah berfungsi | Buat layar khusus bertahap setelah pemutar selesai | **Terbuka** |
+| E-38 | Pemutar Shorts tetap terbuka otomatis walau pengguna sudah memilih Create/tab lain saat Shorts masih dimuat | Flag `mOpenShortsOnLoad` tidak dibatalkan saat aksi lain terjadi | `cancelShortsFeed()` dipanggil dari `openCreateSheet`, `openSectionSubpage`, dan `applyTab` non-Shorts; auto-open juga menunggu fragmen terlihat | **Selesai** (diuji emulator) |
+| E-39 | Menekan tab yang sama (mis. Shorts lagi) mengosongkan adapter tanpa memuat ulang | `selectSection()` selalu memanggil `setupContentForType()` sebelum guard `alreadySelected` | Saat section sama dan adapter sudah ada, adapter dipertahankan dan daftar di-scroll ke atas; muat ulang tidak dipanggil (guard E-30 tetap) | **Selesai** (diuji emulator) |
 
 ## 6. Ringkasan Status
 
-- **Selesai:** E-01, E-02, E-03, E-04, E-05, E-06, E-08, E-21, E-22, E-26, E-30, E-31.
+- **Selesai:** E-01, E-02, E-03, E-04, E-05, E-06, E-08, E-21, E-22, E-26, E-30, E-31, E-32, E-33, E-34, E-38, E-39.
 - **Mitigasi:** E-07, E-10, E-16, E-17, E-23.
 - **Diterima (keputusan sadar):** E-12, E-13, E-15, E-29.
-- **Terbuka (rencana jelas):** E-09, E-11, E-14, E-18, E-19, E-20, E-24, E-25, E-27, E-28, E-32, E-33, E-34, E-35, E-37.
+- **Terbuka (rencana jelas):** E-09, E-11, E-14, E-18, E-19, E-20, E-24, E-25, E-27, E-28, E-35, E-37.
 
 Tidak ada error kode aplikasi yang menghambat Home dan playback pada verifikasi terakhir.
 Item **Terbuka** sudah dipetakan ke fase pada [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) dan

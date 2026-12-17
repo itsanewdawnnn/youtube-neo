@@ -58,6 +58,8 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
     private int mShelfCardWidth;
     /** Last section id passed to the presenter; avoids duplicate loads on shell restore. */
     private int mSelectedSectionId = -1;
+    /** Shorts tab request: open the Shorts player as soon as the grid has a video. */
+    private boolean mOpenShortsOnLoad;
     /** Section the shell wants shown; applied as soon as the section list is ready. */
     private int mPendingSectionId = -1;
 
@@ -110,6 +112,41 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
         if (mSectionList != null) {
             mSectionList.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
+    }
+
+    /**
+     * Shorts tab: load the Shorts section and open the full-screen Shorts player on its
+     * first Short. If the grid is already loaded, open it right away; otherwise the open
+     * happens when the section's first video arrives in {@link #updateSection(VideoGroup)}.
+     */
+    public void openShortsFeed() {
+        mOpenShortsOnLoad = true;
+        showSection(MediaGroup.TYPE_SHORTS);
+        openShortsIfReady();
+    }
+
+    /** Cancel a pending Shorts-tab auto-open (the user picked another tab or action). */
+    public void cancelShortsFeed() {
+        mOpenShortsOnLoad = false;
+    }
+
+    private void openShortsIfReady() {
+        if (!mOpenShortsOnLoad || !mShortsGrid || mGridAdapter == null || mPresenter == null) {
+            return;
+        }
+        if (!isAdded() || isHidden() || getActivity() == null || getActivity().isFinishing()) {
+            return;
+        }
+        Video first = mGridAdapter.getFirst();
+        if (first == null) {
+            return;
+        }
+        mOpenShortsOnLoad = false;
+        // Same path as a Shorts card tap, so suggestions/queue are set up as usual.
+        if (!mPresenter.isMultiGridChannelUploadsSection()) {
+            mPresenter.onVideoItemSelected(first);
+        }
+        mPresenter.onVideoItemClicked(first);
     }
 
     /**
@@ -226,11 +263,21 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
             mSectionList.scrollToPosition(index);
         }
         boolean alreadySelected = section.getId() == mSelectedSectionId;
-        mSelectedSectionId = section.getId();
         // The Shorts section holds only upright videos (#136).
         mShortsGrid = section.getId() == MediaGroup.TYPE_SHORTS;
+        if (!mShortsGrid) {
+            mOpenShortsOnLoad = false;
+        }
+        if (alreadySelected && mContentList != null && mContentList.getAdapter() != null) {
+            // Re-selecting the loaded section must not wipe its adapter (no new load follows).
+            if (mContentList.getLayoutManager() != null) {
+                mContentList.scrollToPosition(0);
+            }
+            return;
+        }
+        mSelectedSectionId = section.getId();
         setupContentForType(section.getType());
-        if (mPresenter != null && !alreadySelected) {
+        if (mPresenter != null) {
             mPresenter.onSectionFocused(section.getId());
         }
     }
@@ -274,6 +321,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
                 }
                 break;
         }
+        openShortsIfReady();
     }
 
     @Override
@@ -307,6 +355,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
 
     @Override
     public void showError(ErrorFragmentData data) {
+        mOpenShortsOnLoad = false;
         if (mEmptyContainer == null) {
             return;
         }

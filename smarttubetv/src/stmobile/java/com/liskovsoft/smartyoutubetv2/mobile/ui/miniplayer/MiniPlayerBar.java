@@ -55,6 +55,19 @@ public final class MiniPlayerBar {
 
     /** Re-parent the activity's content into [content, bar] and return the bar. */
     public static MiniPlayerBar attach(Activity activity) {
+        return attach(activity, null);
+    }
+
+    /**
+     * Attach the bar into a caller-provided host when one is given (the browse shell puts it
+     * above the bottom navigation); otherwise dock it under the whole screen as before.
+     */
+    public static MiniPlayerBar attach(Activity activity, ViewGroup host) {
+        if (host != null) {
+            View bar = LayoutInflater.from(activity).inflate(R.layout.mobile_mini_player, host, false);
+            host.addView(bar);
+            return new MiniPlayerBar(activity, bar);
+        }
         ViewGroup content = activity.findViewById(android.R.id.content);
         if (content == null || content.getChildCount() == 0) {
             return null;

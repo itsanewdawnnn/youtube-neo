@@ -6,6 +6,7 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -60,6 +61,12 @@ public class MobileBrowseActivity extends MobileActivity {
     private static final String STATE_SUBPAGE_TITLE = "yn_subpage_title";
     private static final String STATE_SUBPAGE_PARENT = "yn_subpage_parent";
 
+    // One-shot requests from the player's bottom nav; consumed in onResume.
+    private static volatile int sPendingTab = -1;
+    private static volatile boolean sPendingCreate;
+    private static volatile int sPendingSubpageId = -1;
+    private static volatile String sPendingSubpageTitle;
+
     private MobileBrowseFragment mBrowseFragment;
     private YouTabFragment mYouFragment;
     private View mTopBar;
@@ -88,6 +95,28 @@ public class MobileBrowseActivity extends MobileActivity {
     @Override
     protected boolean hostsMiniPlayer() {
         return true;
+    }
+
+    /** Host the mini-player between the content and the bottom navigation. */
+    @Override
+    protected ViewGroup miniPlayerHost() {
+        return findViewById(R.id.yn_mini_player_host);
+    }
+
+    /** Called by the player's bottom nav before it closes: select a shell tab on resume. */
+    public static void requestTab(int tab) {
+        sPendingTab = tab;
+    }
+
+    /** Called by the player's Create item before it closes: open the Create sheet on resume. */
+    public static void requestCreateSheet() {
+        sPendingCreate = true;
+    }
+
+    /** Called by the player's You sheet before it closes: open a section subpage on resume. */
+    public static void requestSubpage(int sectionId, String title) {
+        sPendingSubpageId = sectionId;
+        sPendingSubpageTitle = title;
     }
 
     @Override
@@ -192,6 +221,9 @@ public class MobileBrowseActivity extends MobileActivity {
     }
 
     private void openCreateSheet() {
+        if (mBrowseFragment != null) {
+            mBrowseFragment.cancelShortsFeed();
+        }
         if (mSheetOverlay.getVisibility() == View.VISIBLE) {
             return;
         }
@@ -237,6 +269,9 @@ public class MobileBrowseActivity extends MobileActivity {
     }
 
     private void applyTab(int tab, boolean navigate) {
+        if (tab != TAB_SHORTS && mBrowseFragment != null) {
+            mBrowseFragment.cancelShortsFeed();
+        }
         mSubpage = false;
         mCurrentTab = tab;
         mTopBarBack.setVisibility(View.GONE);
@@ -250,7 +285,8 @@ public class MobileBrowseActivity extends MobileActivity {
                 showBrowseFragment(true);
                 if (navigate && mBrowseFragment != null) {
                     mBrowseFragment.setChipsVisible(false);
-                    mBrowseFragment.showSection(MediaGroup.TYPE_SHORTS);
+                    // Shorts tab opens the full-screen Shorts player on the first Short.
+                    mBrowseFragment.openShortsFeed();
                 }
                 break;
             case TAB_SUBSCRIPTIONS:
@@ -293,6 +329,9 @@ public class MobileBrowseActivity extends MobileActivity {
             mSubpageParentTab = mCurrentTab;
         } else {
             mSubpageParentTab = mCurrentTab;
+        }
+        if (mBrowseFragment != null) {
+            mBrowseFragment.cancelShortsFeed();
         }
         mSubpage = true;
         mSubpageTitle = title;
@@ -483,6 +522,31 @@ public class MobileBrowseActivity extends MobileActivity {
         // The theme was changed on the Settings screen that sat on top of us.
         if (MobileSettingsRows.consumeThemeChanged()) {
             recreate();
+            return;
+        }
+        consumePlayerNavRequest();
+    }
+
+    /** Apply a one-shot tab/action request left by the player's bottom nav. */
+    private void consumePlayerNavRequest() {
+        int tab = sPendingTab;
+        boolean create = sPendingCreate;
+        int subpageId = sPendingSubpageId;
+        String subpageTitle = sPendingSubpageTitle;
+        sPendingTab = -1;
+        sPendingCreate = false;
+        sPendingSubpageId = -1;
+        sPendingSubpageTitle = null;
+        if (tab != -1 && tab != mCurrentTab) {
+            applyTab(tab, true);
+        } else if (tab == TAB_SHORTS && tab == mCurrentTab) {
+            applyTab(tab, true); // reopen the Shorts feed in full-screen
+        }
+        if (subpageId != -1 && subpageTitle != null) {
+            openSectionSubpage(subpageId, subpageTitle);
+        }
+        if (create) {
+            openCreateSheet();
         }
     }
 

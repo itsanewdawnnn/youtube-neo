@@ -174,6 +174,10 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
         return mVideos.isEmpty() ? null : mVideos.get(mVideos.size() - 1);
     }
 
+    public Video getFirst() {
+        return mVideos.isEmpty() ? null : mVideos.get(0);
+    }
+
     @Override
     public int getItemCount() {
         return mVideos.size();

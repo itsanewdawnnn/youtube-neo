@@ -540,8 +540,9 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!--
-        Shorts bottom navigation bar: Home / Shorts / Subscriptions / Playlists / You.
-        Visible only in Shorts mode (state 2); managed by MobilePlaybackFragment.applyMobileLayout().
+        In-player bottom navigation, aligned with the shell bottom nav
+        (Home / Shorts / Create / Subscriptions / You, same icons and labels).
+        Visible in the portrait strip (state 1 and 2); managed by MobilePlaybackFragment.applyMobileLayout().
     -->
     <LinearLayout
         android:id="@+id/mobile_shorts_nav_bar"
@@ -562,11 +563,13 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:id="@+id/shorts_nav_home_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
                 android:src="@drawable/ic_shorts_nav_home"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingTop="2dp"
-                android:textSize="11sp" android:text="@string/header_home" android:textColor="@android:color/white"/>
+            <TextView android:id="@+id/shorts_nav_home_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="10sp" android:text="@string/yn_tab_home" android:textColor="@android:color/white"/>
         </LinearLayout>
 
         <LinearLayout
@@ -577,11 +580,30 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
-                android:src="@drawable/ic_shorts_nav_shorts"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingTop="2dp"
-                android:textSize="11sp" android:text="@string/header_shorts" android:textColor="@android:color/white"/>
+            <ImageView android:id="@+id/shorts_nav_shorts_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
+                android:src="@drawable/ic_yn_shorts"/>
+            <TextView android:id="@+id/shorts_nav_shorts_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="10sp" android:text="@string/yn_tab_shorts" android:textColor="@android:color/white"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shorts_nav_create"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+            <ImageView android:id="@+id/shorts_nav_create_icon"
+                android:layout_width="28dp" android:layout_height="28dp"
+                android:src="@drawable/ic_yn_create"/>
+            <TextView android:id="@+id/shorts_nav_create_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:textSize="10sp" android:text="@string/yn_tab_create" android:textColor="@android:color/white"/>
         </LinearLayout>
 
         <LinearLayout
@@ -592,26 +614,13 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:id="@+id/shorts_nav_subs_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
                 android:src="@drawable/ic_shorts_nav_subs"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingTop="2dp"
-                android:textSize="11sp" android:text="@string/header_subscriptions" android:textColor="@android:color/white"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/shorts_nav_playlists"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
-                android:src="@drawable/ic_shorts_nav_playlists"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingTop="2dp"
-                android:textSize="11sp" android:text="@string/header_playlists" android:textColor="@android:color/white"/>
+            <TextView android:id="@+id/shorts_nav_subs_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="10sp" android:text="@string/yn_tab_subscriptions" android:textColor="@android:color/white"/>
         </LinearLayout>
 
         <LinearLayout
@@ -622,11 +631,13 @@
             android:orientation="vertical"
             android:gravity="center"
             android:background="?android:attr/selectableItemBackground">
-            <ImageView android:layout_width="30dp" android:layout_height="30dp"
+            <ImageView android:id="@+id/shorts_nav_you_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
                 android:src="@drawable/ic_shorts_nav_you"/>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:paddingTop="2dp"
-                android:textSize="11sp" android:text="@string/mobile_nav_you" android:textColor="@android:color/white"/>
+            <TextView android:id="@+id/shorts_nav_you_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="10sp" android:text="@string/yn_tab_you" android:textColor="@android:color/white"/>
         </LinearLayout>
     </LinearLayout>
 

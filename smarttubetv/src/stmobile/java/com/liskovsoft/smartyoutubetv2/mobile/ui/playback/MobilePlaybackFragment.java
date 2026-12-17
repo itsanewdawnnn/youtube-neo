@@ -28,6 +28,7 @@ import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -60,6 +61,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.CutoutGuard;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.TextLinks;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileBrowseActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.browse.MobileSettingsActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobilePlayerStylePrefs;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -1526,6 +1528,7 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         if (mShortsNavBar != null) {
             mShortsNavBar.setVisibility(strip ? View.VISIBLE : View.GONE);
         }
+        updateShortsNavSelection(isShorts);
 
         // Leanback suggestion rows: removed while in the strip (they draw inside the small video
         // area and stay clickable underneath it), replayed from the cache on return to full-screen.
@@ -2002,10 +2005,43 @@ public class MobilePlaybackFragment extends PlaybackFragment {
                 }).start();
     }
 
-    /** Navigate to a browse section and close the Shorts player. */
-    private void navigateToSection(int sectionType) {
-        BrowsePresenter.instance(getContext()).selectSection(sectionType);
+    /** Ask the shell to switch tab, then close the player (or minimise it when allowed). */
+    private void leavePlayerToTab(int tab) {
+        MobileBrowseActivity.requestTab(tab);
         requireActivity().onBackPressed();
+    }
+
+    /** Ask the shell to open the Create sheet over Home, then close the player. */
+    private void leavePlayerToCreate() {
+        MobileBrowseActivity.requestTab(MobileBrowseActivity.TAB_HOME);
+        MobileBrowseActivity.requestCreateSheet();
+        requireActivity().onBackPressed();
+    }
+
+    /** Ask the shell to open a section subpage under the You tab, then close the player. */
+    private void leavePlayerToSubpage(int sectionId, int titleRes) {
+        MobileBrowseActivity.requestTab(MobileBrowseActivity.TAB_YOU);
+        MobileBrowseActivity.requestSubpage(sectionId, getString(titleRes));
+        requireActivity().onBackPressed();
+    }
+
+    /** Highlight the active item of the in-player bottom nav (Shorts in Shorts mode). */
+    private void updateShortsNavSelection(boolean isShorts) {
+        if (mShortsNavBar == null) return;
+        int selected = ContextCompat.getColor(requireContext(), R.color.yn_nav_selected);
+        int unselected = ContextCompat.getColor(requireContext(), R.color.yn_nav_unselected);
+        int[] icons = {R.id.shorts_nav_home_icon, R.id.shorts_nav_shorts_icon,
+                R.id.shorts_nav_create_icon, R.id.shorts_nav_subs_icon, R.id.shorts_nav_you_icon};
+        int[] labels = {R.id.shorts_nav_home_label, R.id.shorts_nav_shorts_label,
+                R.id.shorts_nav_create_label, R.id.shorts_nav_subs_label, R.id.shorts_nav_you_label};
+        for (int i = 0; i < icons.length; i++) {
+            // Item 2 is Create: always primary (white), like the shell's centre button.
+            int color = (i == 2) ? selected : ((isShorts && i == 1) ? selected : unselected);
+            ImageView icon = mShortsNavBar.findViewById(icons[i]);
+            TextView label = mShortsNavBar.findViewById(labels[i]);
+            if (icon != null) icon.setColorFilter(color);
+            if (label != null) label.setTextColor(color);
+        }
     }
 
     /** Slide the "You" profile sheet up from the bottom. */
@@ -2741,19 +2777,25 @@ public class MobilePlaybackFragment extends PlaybackFragment {
             // Ensure nav bar draws on top of the profile sheet during slide-up animation.
             mShortsNavBar.bringToFront();
             mShortsNavBar.findViewById(R.id.shorts_nav_home).setOnClickListener(v ->
-                    navigateToSection(MediaGroup.TYPE_HOME));
-            mShortsNavBar.findViewById(R.id.shorts_nav_shorts).setOnClickListener(v ->
-                    navigateToSection(MediaGroup.TYPE_SHORTS));
-            mShortsNavBar.findViewById(R.id.shorts_nav_subscriptions).setOnClickListener(v ->
-                    navigateToSection(MediaGroup.TYPE_SUBSCRIPTIONS));
-            mShortsNavBar.findViewById(R.id.shorts_nav_playlists).setOnClickListener(v -> {
+                    leavePlayerToTab(MobileBrowseActivity.TAB_HOME));
+            mShortsNavBar.findViewById(R.id.shorts_nav_shorts).setOnClickListener(v -> {
                 if (mShortsPlaylistSheet != null
                         && mShortsPlaylistSheet.getVisibility() == View.VISIBLE) {
                     closeShortsPlaylistSheet();
-                } else {
-                    openShortsPlaylistSheet();
+                    return;
                 }
+                Video current = PlaybackPresenter.instance(getContext()).getVideo();
+                if (current != null && current.isShorts) {
+                    // Already in the Shorts player: active tab closes any open sheet.
+                    closeShortsProfileSheet();
+                    return;
+                }
+                leavePlayerToTab(MobileBrowseActivity.TAB_SHORTS);
             });
+            mShortsNavBar.findViewById(R.id.shorts_nav_create).setOnClickListener(v ->
+                    leavePlayerToCreate());
+            mShortsNavBar.findViewById(R.id.shorts_nav_subscriptions).setOnClickListener(v ->
+                    leavePlayerToTab(MobileBrowseActivity.TAB_SUBSCRIPTIONS));
             mShortsNavBar.findViewById(R.id.shorts_nav_you).setOnClickListener(v -> {
                 if (mShortsProfileSheet != null
                         && mShortsProfileSheet.getVisibility() == View.VISIBLE) {
@@ -2778,9 +2820,9 @@ public class MobilePlaybackFragment extends PlaybackFragment {
                 PlaybackPresenter.instance(getContext()).onButtonClicked(R.id.action_channel, 0);
             });
             mShortsProfileSheet.findViewById(R.id.profile_row_history).setOnClickListener(v ->
-                    navigateToSection(MediaGroup.TYPE_HISTORY));
+                    leavePlayerToSubpage(MediaGroup.TYPE_HISTORY, R.string.yn_history_title));
             mShortsProfileSheet.findViewById(R.id.profile_row_playlists).setOnClickListener(v ->
-                    navigateToSection(MediaGroup.TYPE_USER_PLAYLISTS));
+                    leavePlayerToSubpage(MediaGroup.TYPE_USER_PLAYLISTS, R.string.yn_playlists_title));
             mShortsProfileSheet.findViewById(R.id.profile_row_settings).setOnClickListener(v -> {
                 closeShortsProfileSheet();
                 openAppSettings(); // over the Short, so Back returns to it

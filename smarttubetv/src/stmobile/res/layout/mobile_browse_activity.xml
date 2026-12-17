@@ -94,6 +94,12 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
+    <!-- Mini-player sits above the bottom navigation (E-34). -->
+    <FrameLayout
+        android:id="@+id/yn_mini_player_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
     <!-- Bottom navigation -->
     <View
         android:layout_width="match_parent"
