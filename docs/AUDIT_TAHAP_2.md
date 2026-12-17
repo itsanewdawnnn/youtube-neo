@@ -5,6 +5,8 @@ Status: **Selesai** — temuan terdokumentasi, masalah penghambat teratasi, APK 
 
 Dasar audit: `master` YouTube Neo pada commit `75a865146` (SmarterTube `v1.0.1+st32.97`, commit `c12e5e1ce`).
 
+Dokumen terkait: [Indeks Dokumentasi](README.md) · [Registri Error](ISSUE_REGISTER.md) · [Desain UI/UX](UI_UX_DESIGN.md) · [Rencana Implementasi](IMPLEMENTATION_PLAN.md)
+
 ---
 
 ## 1. Ringkasan Eksekutif
