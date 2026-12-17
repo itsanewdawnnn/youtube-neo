@@ -229,6 +229,17 @@ Checklist smoke test minimum tiap fase:
 
 ## 6. Status
 
-- Fase 0–6: **belum dimulai** (menunggu persetujuan untuk masuk Tahap 4/5).
-- Rancangan, pemetaan kode, strategi, dan urutan sudah terdokumentasi di
-  [UI_UX_DESIGN.md](UI_UX_DESIGN.md) dan dokumen ini.
+Catatan aktual: [IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md).
+
+| Fase | Status | Keterangan |
+|---|---|---|
+| Fase 0 — Fondasi desain & kebersihan | **Selesai sebagian** | Token `yn_*`, aksen merah, ikon baru, style komponen, teks `Hello World!` diperbaiki, 3 izin dihapus. Belum: menghapus workflow F-Droid, string/branding penuh, komponen skeleton/empty bersama. |
+| Fase 1 — Shell navigasi utama | **Selesai (inti)** | Bottom nav 5 item, top app bar, tab host, Create sheet, subhalaman section, Back, state restore. |
+| Fase 2 — Home, Shorts, Subscriptions | **Selesai sebagian** | Home + chip kategori + kartu gaya YouTube; Shorts masih grid; Subscriptions memakai empty state sign-in. |
+| Fase 3 — You, Profile, History, Playlist, Downloads, Notifications, Settings | **Selesai sebagian** | You tab + History/Playlists/Notifications via section; Downloads/Settings/Accounts/About via layar lama. Layar khusus belum dibuat. |
+| Fase 4 — Video Detail/Player, Comments, Channel | **Belum dimulai** | Pemutar, komentar, channel memakai kode lama; hanya terdampak warna/ukuran kartu. |
+| Fase 5 — Responsif, aksesibilitas, branding, lokalisasi | **Belum selesai** | Light/Dark sudah diuji; landscape ponsel/tablet, aksesibilitas, ikon, dokumen, terjemahan belum. |
+| Fase 6 — Verifikasi, regresi, optimasi, rilis | **Belum dimulai** | Perlu instrumentation/UI test, uji perangkat, minify, keystore rilis. |
+
+Rancangan, pemetaan kode, strategi, dan urutan tetap di
+[UI_UX_DESIGN.md](UI_UX_DESIGN.md) dan dokumen ini.

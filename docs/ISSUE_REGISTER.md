@@ -1,8 +1,9 @@
 # Registri Error, Kendala, dan Keputusan Teknis — YouTube Neo
 
-Dokumen ini mencatat seluruh error/kendala yang ditemukan sejak Tahap 1 sampai Tahap 3,
-penyebabnya, solusi/perbaikan, dan status penyelesaiannya. Dokumen ini adalah rujukan tunggal;
-detail teknis ada di [STAGE_1_FOUNDATION.md](STAGE_1_FOUNDATION.md) dan [AUDIT_TAHAP_2.md](AUDIT_TAHAP_2.md).
+Dokumen ini mencatat seluruh error/kendala yang ditemukan sejak Tahap 1 sampai tahap implementasi
+pertama, penyebabnya, solusi/perbaikan, dan status penyelesaiannya. Dokumen ini adalah rujukan tunggal;
+detail teknis ada di [STAGE_1_FOUNDATION.md](STAGE_1_FOUNDATION.md), [AUDIT_TAHAP_2.md](AUDIT_TAHAP_2.md),
+dan [IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md).
 
 Status: **Selesai** (sudah diperbaiki/diverifikasi), **Mitigasi** (sudah dikurangi risikonya,
 masih ada catatan), **Terbuka** (belum diperbaiki, ada rencana), **Diterima** (keputusan sadar,
@@ -26,7 +27,7 @@ tidak diperbaiki sekarang).
 | ID | Masalah | Penyebab | Solusi / Rencana | Status |
 |---|---|---|---|---|
 | E-09 | Workflow & metadata F-Droid akan gagal atau salah publikasi | `fdroid-publish.yml`, `fdroid/config.yml`, `fdroid/metadata/com.codesculptor.smartertube.yml`, `docs/index.html` masih milik SmarterTube (package lama, URL Pages lama, secret/keystore tidak ada di fork) | Nonaktifkan dulu workflow `fdroid-publish.yml` sebelum rilis; siapkan repo F-Droid khusus YouTube Neo bila diperlukan | **Terbuka** (P0 sebelum rilis) |
-| E-10 | Branding lama tersisa | ±20 string UI di `stmobile/res/values/strings.xml` masih "SmarterTube" (About, update, notifikasi, share); ikon launcher, README, PRIVACY.md, fastlane, `release.ps1`, nama kelas `SmarterTubeVersion`, tema `Theme.SmarterTube.*` | Ganti string/ikon/teks branding pada tahap implementasi UI/UX (Fase 0 & Fase 5 rencana implementasi) | **Terbuka** (tahap UI/branding) |
+| E-10 | Branding lama tersisa | String About/berbagi di `stmobile/res/values/strings.xml` masih "SmarterTube"; ikon launcher, README, PRIVACY.md, fastlane, `release.ps1`, nama kelas `SmarterTubeVersion`, tema `Theme.SmarterTube.*` | Sebagian sudah diganti ke YouTube Neo (About, share, app_name); 9 string `SmarterTube`, ikon, tema, dan dokumen belum | **Mitigasi** (E-35) |
 | E-11 | Nama "YouTube Neo" memakai merek Google | Nama aplikasi memuat "YouTube" | Tinjau ulang sebelum distribusi publik; untuk pengembangan internal tidak menjadi blocker teknis | **Terbuka** (keputusan pemilik proyek) |
 | E-12 | Cek update menampilkan "up to date" tanpa release | Endpoint update sudah diarahkan ke `itsanewdawnnn/youtube-neo`, tetapi fork belum punya release | Terima sampai release pertama dibuat; parser versi sudah mendukung format `v0.1.0-alpha.1+st32.97` | **Diterima** |
 | E-13 | Statistik anonim tidak berfungsi | Endpoint `mobile_stats_endpoint` sengaja dikosongkan agar tidak mengirim data ke server SmarterTube | Biarkan nonaktif; aktifkan hanya dengan server sendiri + pembaruan PRIVACY.md | **Diterima** (keputusan) |
@@ -38,7 +39,7 @@ tidak diperbaiki sekarang).
 
 | ID | Masalah | Penyebab | Solusi / Rencana | Status |
 |---|---|---|---|---|
-| E-17 | Izin aplikasi berlebih | Manifest TV/leanback terbawa: `READ/WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `QUICKBOOT_POWERON`, izin EPG TV, `REQUEST_DELETE_PACKAGES` | Hapus izin yang tidak dipakai lewat `tools:node="remove"` di manifest `stmobile` setelah verifikasi fitur (rencana Fase 0/1 implementasi) | **Terbuka** |
+| E-17 | Izin aplikasi berlebih | Manifest TV/leanback terbawa: `READ/WRITE_EXTERNAL_STORAGE`, `SYSTEM_ALERT_WINDOW`, `RECEIVE_BOOT_COMPLETED`, `QUICKBOOT_POWERON`, izin EPG TV, `REQUEST_DELETE_PACKAGES` | `RECORD_AUDIO`, `CHANGE_WIFI_MULTICAST_STATE`, dan izin kustom `ACCESS_VIDEO_DATA` sudah dihapus lewat `tools:node="remove"` (terverifikasi di `dumpsys package`). Izin storage/overlay/boot dari library belum dihapus karena berisiko memengaruhi fitur upstream (backup, notifikasi) | **Mitigasi** |
 | E-18 | Banyak komponen `exported="true"` warisan TV | Launcher TV, `RemoteControlReceiver`, `BackupReceiverActivity`, `VideoContentProvider`, `SearchableActivity`, `UpdateChannelsReceiver`, service WorkManager | Tinjau dan batasi komponen yang tidak diperlukan di ponsel | **Terbuka** |
 | E-19 | `usesCleartextTraffic="true"` global | Konfigurasi manifest TV mengizinkan semua HTTP | Evaluasi `networkSecurityConfig` yang hanya mengizinkan cleartext untuk host lokal/proxy saat dibutuhkan | **Terbuka** |
 | E-20 | WebView TV dengan JavaScript aktif masih terdaftar di ponsel | `MobileApplication.setupViewManager()` masih mendaftarkan `WebBrowserView` → `WebBrowserActivity` TV | Lepas pendaftaran komponen TV yang tidak dipakai (`WebBrowserView`, `AddDeviceActivity`) setelah dipastikan tidak ada fitur ponsel yang memakainya | **Terbuka** |
@@ -49,20 +50,33 @@ tidak diperbaiki sekarang).
 
 | ID | Masalah | Penyebab | Solusi / Rencana | Status |
 |---|---|---|---|---|
-| E-23 | Home tidak memberi pesan jelas saat jaringan/DNS gagal | Saat request menggantung, `MobileBrowseFragment` hanya menampilkan spinner; tidak ada timeout/error state khusus di UI | Rancang state "Tidak ada koneksi" + tombol Coba lagi pada tahap UI (lihat UI_UX_DESIGN §5.1) | **Terbuka** |
+| E-23 | Home tidak memberi pesan jelas saat jaringan/DNS gagal | Saat request menggantung, `MobileBrowseFragment` hanya menampilkan spinner; tidak ada tombol retry khusus saat error | Empty state sudah menampilkan pesan (termasuk `mobile_net_offline`), pengguna bisa pull-to-refresh; state "Tidak ada koneksi" + tombol Coba lagi khusus belum dibuat | **Mitigasi** |
 | E-24 | `MobilePlaybackFragment` sangat besar (2.821 baris) | Layout, gesture, Shorts, kontrol, live chat, komentar, panel digabung dalam satu kelas | Pecah menjadi controller/komponen terpisah sebelum mengubah pemutar (Fase 4 implementasi) | **Terbuka** |
 | E-25 | UI hanya berbahasa Inggris | Hanya ada `values/`; belum ada `values-xx` untuk string ponsel | Tambahkan dukungan terjemahan setelah UI stabil | **Terbuka** |
-| E-26 | Teks hardcoded `Hello World!` di layout TV yang dipakai ulang | `lb_playback_transport_controls_row.xml` (layout kontrol TV) | Ganti dengan resource string/placeholder saat merapikan kontrol pemutar | **Terbuka** (minor) |
+| E-26 | Teks hardcoded `Hello World!` di layout TV yang dipakai ulang | `lb_playback_transport_controls_row.xml` (layout kontrol TV) | Diganti `@string/yn_hello_world` | **Selesai** |
 | E-27 | Tidak ada instrumentation/UI test | Repo hanya punya 21 kelas unit test `stmobile` (182 test logika murni) | Tambahkan uji regresi untuk navigasi bawah, tab, dan pemutar per fase implementasi | **Terbuka** |
 | E-28 | APK besar (31–44 MB) | `minifyEnabled`/`shrinkResources` mati; 4 ABI split | Optimasi ukuran pada tahap finalisasi rilis | **Terbuka** |
 | E-29 | Toolchain/dependensi lama | Gradle 7.5, AGP 7.4.2, Kotlin 1.8.10, OkHttp 3.12.13, Gson 2.8.2, Glide 4.11.0, Conscrypt 2.5.3; dipertahankan untuk Android 4+ dan kompatibilitas upstream | Jadwalkan upgrade sebagai pekerjaan terpisah setelah UI/UX stabil | **Diterima** (sementara) |
 
-## 5. Ringkasan Status
+## 5. Masalah yang Ditemukan dan Diperbaiki pada Tahap Implementasi Pertama
 
-- **Selesai:** E-01, E-02, E-03, E-04, E-05, E-06, E-08, E-21, E-22.
-- **Mitigasi:** E-07, E-16.
+| ID | Masalah | Penyebab | Solusi | Status |
+|---|---|---|---|---|
+| E-30 | Tab Home menampilkan pesan sign-in setelah aplikasi dimulai ulang | Dua panggilan muat Home beruntun (restore fragmen + panggilan shell); request pertama diinterupsi; pengguna guest melihat SignInError | Guard `mSelectedSectionId` di `MobileBrowseFragment`; fallback Home → Music untuk guest tanpa riwayat di `MobileBrowseActivity.homeSectionId()` | **Selesai** |
+| E-31 | Create sheet menggeser bottom nav dan terpotong | Overlay sheet berada di dalam `LinearLayout` vertikal root | Root `mobile_browse_activity.xml` diubah menjadi `FrameLayout`; konten LinearLayout dan overlay sejajar | **Selesai** |
+| E-32 | Bottom nav ganda tidak seragam di dalam pemutar | Pemutar lama masih punya bottom nav internal (Home, Shorts, Subscriptions, Playlists, You) | Selaraskan dengan shell baru saat pemutar dirapikan (Fase 4) | **Terbuka** |
+| E-33 | Tab Shorts baru menampilkan grid, belum langsung pemutar Shorts | Grid section Shorts dari presenter; pemutar Shorts tetap dibuka dari kartu | Pertimbangkan buka Shorts pertama / pindah ke pemutar penuh saat tab ditekan | **Terbuka** |
+| E-34 | Mini-player tampil di bawah bottom nav | `MiniPlayerBar.attach()` menambah bar di kolom vertikal setelah seluruh layar | Posisikan mini-player di atas bottom nav | **Terbuka** |
+| E-35 | Sisa branding lama | 9 string `SmarterTube`, ikon launcher, tema `Theme.SmarterTube.*`, README/PRIVACY | Lanjutkan branding di tahap penyempurnaan | **Terbuka** |
+| E-37 | Layar khusus Profile/Playlist/History/Notifications belum dibuat | Implementasi pertama memakai section/dialog lama yang sudah berfungsi | Buat layar khusus bertahap setelah pemutar selesai | **Terbuka** |
+
+## 6. Ringkasan Status
+
+- **Selesai:** E-01, E-02, E-03, E-04, E-05, E-06, E-08, E-21, E-22, E-26, E-30, E-31.
+- **Mitigasi:** E-07, E-10, E-16, E-17, E-23.
 - **Diterima (keputusan sadar):** E-12, E-13, E-15, E-29.
-- **Terbuka (rencana jelas):** E-09, E-10, E-11, E-14, E-17, E-18, E-19, E-20, E-23, E-24, E-25, E-26, E-27, E-28.
+- **Terbuka (rencana jelas):** E-09, E-11, E-14, E-18, E-19, E-20, E-24, E-25, E-27, E-28, E-32, E-33, E-34, E-35, E-37.
 
-Tidak ada error kode aplikasi yang menghambat Home dan playback pada verifikasi Tahap 2.
-Seluruh item **Terbuka** sudah dipetakan ke fase pada [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).
+Tidak ada error kode aplikasi yang menghambat Home dan playback pada verifikasi terakhir.
+Item **Terbuka** sudah dipetakan ke fase pada [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) dan
+dicatat hasil aktualnya di [IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md).

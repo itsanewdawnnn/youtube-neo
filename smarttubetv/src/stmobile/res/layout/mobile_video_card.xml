@@ -87,7 +87,8 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textColor="@color/mobile_text_primary"
-            android:textSize="13sp" />
+            android:textSize="15sp"
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/card_author"
@@ -97,7 +98,7 @@
             android:maxLines="2"
             android:ellipsize="end"
             android:textColor="@color/mobile_text_secondary"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

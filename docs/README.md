@@ -12,6 +12,7 @@ referensi resmi; hindari menduplikasi isi, tautkan saja.
 | [ISSUE_REGISTER.md](ISSUE_REGISTER.md) | Registri seluruh error/kendala (E-01 s.d. E-29): penyebab, solusi, status penyelesaian |
 | [UI_UX_DESIGN.md](UI_UX_DESIGN.md) | Tahap 3: rancangan UI/UX ala YouTube Android (navigasi bawah, halaman, wireframe, sistem desain, responsivitas, pemetaan ke source code) |
 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | Strategi teknis dan urutan implementasi Fase 0–6 beserta dependensi, kriteria selesai, dan peta masalah → fase |
+| [IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md) | Catatan implementasi pertama: perubahan source code, keputusan teknis, error E-30/E-31, hasil build/uji emulator, status fitur aktual, dan keterbatasan |
 
 ## Dokumen Sumber (warisan SmarterTube/SmartTube)
 

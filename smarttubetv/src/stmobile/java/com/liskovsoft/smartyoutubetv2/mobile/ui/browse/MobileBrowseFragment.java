@@ -1,73 +1,50 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 
-import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
-import android.view.MotionEvent;
 import android.view.View;
-import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.widget.Button;
-import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.appcompat.widget.TooltipCompat;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.GravityCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
-import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.liskovsoft.smartyoutubetv2.mobile.offline.MobileOfflineActivity;
-import com.liskovsoft.smartyoutubetv2.mobile.offline.OfflineSupport;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
-import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-import com.liskovsoft.smartyoutubetv2.mobile.ui.about.MobileAboutActivity;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
-import java.util.List;
-
 /**
- * Native portrait Home screen. Implements {@link BrowseView} and is driven by the
- * existing {@link BrowsePresenter} unchanged — all section/video-group loading logic is
- * reused from the TV code; only the view layer is new.
- *
- * ROW sections (Home, Trending, Music) render as stacked horizontal shelves; GRID
- * sections (Subscriptions, History, ...) render as a 2-column grid. The drawer menu
- * opens with an edge-swipe or the toolbar button.
+ * YouTube Neo content host for the Home, Shorts and Subscriptions tabs. It still
+ * implements {@link BrowseView} and is driven by the existing {@link BrowsePresenter}
+ * unchanged. The top app bar, category chips host and bottom navigation live in
+ * {@link MobileBrowseActivity}. ROW sections render shelves; GRID sections render a grid.
  */
-public class MobileBrowseFragment extends Fragment implements BrowseView, MediaServiceManager.AccountChangeListener {
+public class MobileBrowseFragment extends Fragment implements BrowseView {
     private BrowsePresenter mPresenter;
-    private DrawerLayout mDrawer;
-    private SwipeRefreshLayout mSwipeRefresh;
     private RecyclerView mContentList;
+    private RecyclerView mSectionList;
+    private SwipeRefreshLayout mSwipeRefresh;
     private ProgressBar mProgressBar;
     private TextView mEmptyMessage;
     private View mEmptyContainer;
     private Button mEmptyButton;
-    private TextView mToolbarTitle;
-    private ImageView mAccountView;
     private SectionAdapter mSectionAdapter;
     private VideoCardAdapter mGridAdapter;
     private ShelfAdapter mShelfAdapter;
@@ -79,6 +56,10 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     private int mGridSpan;
     private boolean mShortsGrid;
     private int mShelfCardWidth;
+    /** Last section id passed to the presenter; avoids duplicate loads on shell restore. */
+    private int mSelectedSectionId = -1;
+    /** Section the shell wants shown; applied as soon as the section list is ready. */
+    private int mPendingSectionId = -1;
 
     @Nullable
     @Override
@@ -91,68 +72,13 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        mDrawer = view.findViewById(R.id.drawer_layout);
         mContentList = view.findViewById(R.id.content_list);
+        mSectionList = view.findViewById(R.id.section_list);
         mSwipeRefresh = view.findViewById(R.id.swipe_refresh);
         mProgressBar = view.findViewById(R.id.progress_bar);
         mEmptyMessage = view.findViewById(R.id.empty_message);
         mEmptyContainer = view.findViewById(R.id.empty_container);
         mEmptyButton = view.findViewById(R.id.empty_button);
-        mToolbarTitle = view.findViewById(R.id.toolbar_title);
-
-        view.findViewById(R.id.btn_menu).setOnClickListener(v -> {
-            if (mDrawer.isDrawerOpen(GravityCompat.START)) {
-                mDrawer.closeDrawer(GravityCompat.START);
-            } else {
-                mDrawer.openDrawer(GravityCompat.START);
-            }
-        });
-
-        view.findViewById(R.id.btn_search).setOnClickListener(v ->
-                SearchPresenter.instance(getContext()).startSearch(null));
-
-        // Account switcher — mirrors SmartTube TV's title-bar orb (NavigateTitleView):
-        // tap cycles to the next account, long-press opens account management.
-        mAccountView = view.findViewById(R.id.btn_account);
-        mAccountView.setOnClickListener(v ->
-                AccountSelectionPresenter.instance(getContext()).nextAccountOrDialog());
-        mAccountView.setOnLongClickListener(v -> {
-            AccountSettingsPresenter.instance(getContext()).show();
-            return true;
-        });
-        MediaServiceManager.instance().addAccountListener(this);
-        updateAccountIcon();
-
-        for (int id : new int[] {R.id.drawer_settings, R.id.drawer_saved, R.id.drawer_about}) {
-            View button = view.findViewById(id);
-            TooltipCompat.setTooltipText(button, button.getContentDescription());
-        }
-
-        view.findViewById(R.id.drawer_settings).setOnClickListener(v -> {
-            if (mDrawer != null) {
-                mDrawer.closeDrawer(GravityCompat.START);
-            }
-            MobileSettingsActivity.start(v.getContext(), false);
-        });
-
-        View savedEntry = view.findViewById(R.id.drawer_saved);
-        if (OfflineSupport.isSupported()) {
-            savedEntry.setOnClickListener(v -> {
-                if (mDrawer != null) {
-                    mDrawer.closeDrawer(GravityCompat.START);
-                }
-                startActivity(new Intent(getContext(), MobileOfflineActivity.class));
-            });
-        } else {
-            savedEntry.setVisibility(View.GONE);
-        }
-
-        view.findViewById(R.id.drawer_about).setOnClickListener(v -> {
-            if (mDrawer != null) {
-                mDrawer.closeDrawer(GravityCompat.START);
-            }
-            startActivity(new Intent(getContext(), MobileAboutActivity.class));
-        });
 
         int screenWidth = getResources().getDisplayMetrics().widthPixels;
         mGridSpan = getResources().getInteger(R.integer.mobile_feed_span);
@@ -160,18 +86,12 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         mShelfCardWidth = screenWidth * getResources().getInteger(R.integer.mobile_shelf_card_percent) / 100;
 
         mSectionAdapter = new SectionAdapter(this::onSectionPicked);
-        RecyclerView sectionList = view.findViewById(R.id.section_list);
-        sectionList.setLayoutManager(new LinearLayoutManager(getContext()));
-        sectionList.setAdapter(mSectionAdapter);
-
-        // Open the menu with an on-screen right-swipe — the left screen edge belongs to
-        // the system Back gesture and must not be used for this. See mSwipeToOpenMenu.
-        mContentList.addOnItemTouchListener(mSwipeToOpenMenu);
+        mSectionList.setLayoutManager(new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+        mSectionList.setAdapter(mSectionAdapter);
 
         mSwipeRefresh.setColorSchemeResources(R.color.brand_accent);
         mSwipeRefresh.setProgressBackgroundColorSchemeResource(R.color.mobile_surface);
         mSwipeRefresh.setOnRefreshListener(() -> {
-            // Settings section has nothing to reload; otherwise re-fetch the current section.
             if (mPresenter == null || mSettingsAdapter != null) {
                 stopSwipeRefresh();
                 return;
@@ -185,13 +105,43 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         mPresenter.onViewInitialized();
     }
 
-    private void onSectionPicked(BrowseSection section) {
-        if (mDrawer != null) {
-            mDrawer.closeDrawer(GravityCompat.START);
+    /** Hide the category chip row (Shorts, Subscriptions and subpages). */
+    public void setChipsVisible(boolean visible) {
+        if (mSectionList != null) {
+            mSectionList.setVisibility(visible ? View.VISIBLE : View.GONE);
         }
+    }
+
+    /**
+     * Ask the browse presenter for a section id (MediaGroup.TYPE_*). Uses the loaded
+     * section list when possible; otherwise the presenter enables the section for the
+     * session, exactly as the Shorts nav bar does.
+     */
+    public void showSection(int sectionId) {
+        if (mSectionAdapter == null || mPresenter == null) {
+            mPendingSectionId = sectionId;
+            return;
+        }
+        int index = mSectionAdapter.indexOfId(sectionId);
+        if (index != -1) {
+            selectSection(index, true);
+        } else {
+            mPresenter.selectSection(sectionId);
+        }
+    }
+
+    /** Re-apply a pending section request once the presenter has supplied sections. */
+    private void applyPendingSection() {
+        if (mPendingSectionId == -1 || mSectionAdapter == null || mSectionAdapter.getItemCount() == 0) {
+            return;
+        }
+        int id = mPendingSectionId;
+        mPendingSectionId = -1;
+        showSection(id);
+    }
+
+    private void onSectionPicked(BrowseSection section) {
         if (section.getType() == BrowseSection.TYPE_SETTINGS_GRID && getContext() != null) {
-            // Settings is its own screen on top of this one, not a section: Back returns to the
-            // section the user was on, untouched (no reload, scroll position kept).
             MobileSettingsActivity.start(getContext(), false);
             return;
         }
@@ -220,44 +170,8 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
     @Override
     public void onDestroy() {
         super.onDestroy();
-        MediaServiceManager.instance().removeAccountListener(this);
         if (mPresenter != null) {
             mPresenter.onViewDestroyed();
-        }
-    }
-
-    @Override
-    public void onAccountChanged(Account account) {
-        updateAccountIcon();
-    }
-
-    /**
-     * Load the signed-in account's circular avatar into the toolbar button — the touch-UI
-     * counterpart of {@code NavigateTitleView.updateAccountIcon()}. Falls back to the default
-     * account placeholder when no account is selected (or it has no avatar).
-     */
-    private void updateAccountIcon() {
-        if (mAccountView == null) {
-            return;
-        }
-
-        Account current = MediaServiceManager.instance().getSelectedAccount();
-
-        if (current != null && current.getAvatarImageUrl() != null) {
-            // A real photo: drop the placeholder's monochrome tint so it shows in full colour.
-            // A colour filter, not a tint list, which Android 4.4 cannot remove (#132).
-            mAccountView.clearColorFilter();
-            Glide.with(this)
-                    .load(current.getAvatarImageUrl())
-                    .placeholder(R.drawable.browse_title_account)
-                    .circleCrop()
-                    .into(mAccountView);
-        } else {
-            Glide.with(this).clear(mAccountView);
-            // Re-apply the toolbar tint so the placeholder matches the other toolbar icons.
-            mAccountView.setColorFilter(
-                    ContextCompat.getColor(mAccountView.getContext(), R.color.mobile_text_primary));
-            mAccountView.setImageResource(R.drawable.browse_title_account);
         }
     }
 
@@ -268,13 +182,12 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         if (mSectionAdapter != null && section != null) {
             mSectionAdapter.add(index, section);
             // Auto-open a default section so the user lands on videos rather than an empty
-            // "pick a section" Home — notably after sign-in, where the section list is
-            // rebuilt. Deferred via post() so a presenter-driven selection during the same
-            // load wins (it sets mSectionSelected first); otherwise we open the first
-            // section (the Home feed). Re-arms on removeAllSections (a full refresh).
+            // Home — notably after sign-in, where the section list is rebuilt. Deferred via
+            // post() so a presenter-driven selection during the same load wins.
             if (!mSectionSelected && mContentList != null) {
                 mContentList.post(this::autoSelectDefaultSection);
             }
+            applyPendingSection();
         }
     }
 
@@ -309,13 +222,15 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         BrowseSection section = mSectionAdapter.getItem(index);
         mSectionSelected = true;
         mSectionAdapter.setSelected(section);
-        if (mToolbarTitle != null) {
-            mToolbarTitle.setText(section.getTitle());
+        if (mSectionList != null) {
+            mSectionList.scrollToPosition(index);
         }
+        boolean alreadySelected = section.getId() == mSelectedSectionId;
+        mSelectedSectionId = section.getId();
         // The Shorts section holds only upright videos (#136).
         mShortsGrid = section.getId() == MediaGroup.TYPE_SHORTS;
         setupContentForType(section.getType());
-        if (mPresenter != null) {
+        if (mPresenter != null && !alreadySelected) {
             mPresenter.onSectionFocused(section.getId());
         }
     }
@@ -450,8 +365,9 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
 
     @Override
     public void updateBadge() {
-        // Keep the toolbar account avatar in sync (the phone counterpart of the TV account orb).
-        updateAccountIcon();
+        if (getActivity() instanceof MobileBrowseActivity) {
+            ((MobileBrowseActivity) getActivity()).refreshAccountIcon();
+        }
     }
 
     // ----- helpers -----
@@ -496,7 +412,6 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
 
     // Hosting activity declares configChanges="orientation|..." so it is NOT recreated on
     // rotation; re-read the grid span (values-sw600dp-land widens it) and resize cards.
-    // Only the grid section uses a GridLayoutManager; shelves/settings are left as-is.
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
@@ -519,12 +434,9 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
             return;
         }
         // On the "Channels" multi-grid section, onVideoItemSelected mirrors the TV
-        // two-pane behavior: it replaces the grid with the tapped channel's uploads
-        // (meant for the TV's right-hand pane). The phone has a single grid, so that
-        // silently overwrites the channel list — and it stays overwritten after returning
-        // from the channel page until a manual pull-to-refresh. Skip the selection step
-        // here; onVideoItemClicked still opens the channel page. Every other section keeps
-        // onVideoItemSelected so scroll-position memory works.
+        // two-pane behavior: it replaces the grid with the tapped channel's uploads.
+        // The phone has a single grid, so skip the selection step here;
+        // onVideoItemClicked still opens the channel page.
         if (!mPresenter.isMultiGridChannelUploadsSection()) {
             mPresenter.onVideoItemSelected(video);
         }
@@ -576,77 +488,5 @@ public class MobileBrowseFragment extends Fragment implements BrowseView, MediaS
         if (mEmptyContainer != null) {
             mEmptyContainer.setVisibility(View.GONE);
         }
-    }
-
-    /**
-     * Opens the drawer on an on-screen right-swipe. Registered on the outer content
-     * RecyclerView, so it is consulted before the inner shelves: a shelf that can still
-     * scroll toward its start keeps the gesture; a shelf already at its start (or a grid
-     * section with no horizontal scroller) yields it to open the menu.
-     */
-    private final RecyclerView.OnItemTouchListener mSwipeToOpenMenu = new RecyclerView.OnItemTouchListener() {
-        private float mDownX;
-        private float mDownY;
-        private boolean mDecided;
-        private boolean mTriggered;
-
-        @Override
-        public boolean onInterceptTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
-            switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_DOWN:
-                    mDownX = e.getX();
-                    mDownY = e.getY();
-                    mDecided = false;
-                    mTriggered = false;
-                    return false;
-                case MotionEvent.ACTION_MOVE:
-                    if (mDecided) {
-                        return mTriggered;
-                    }
-                    float dx = e.getX() - mDownX;
-                    float dy = e.getY() - mDownY;
-                    int slop = ViewConfiguration.get(rv.getContext()).getScaledTouchSlop();
-                    if (Math.abs(dx) < slop * 2 && Math.abs(dy) < slop * 2) {
-                        return false; // wait for a clear direction
-                    }
-                    mDecided = true;
-                    if (dx > 0 && dx > Math.abs(dy) && shelfAtStart(rv, mDownX, mDownY)) {
-                        mTriggered = true;
-                        if (mDrawer != null) {
-                            mDrawer.openDrawer(GravityCompat.START);
-                        }
-                    }
-                    return mTriggered;
-                default:
-                    return false;
-            }
-        }
-
-        @Override
-        public void onTouchEvent(@NonNull RecyclerView rv, @NonNull MotionEvent e) {
-            // Gesture is fully handled in onInterceptTouchEvent.
-        }
-
-        @Override
-        public void onRequestDisallowInterceptTouchEvent(boolean disallowIntercept) {
-            // no-op
-        }
-    };
-
-    /**
-     * True if a right-swipe at (x, y) should open the menu: either there is no horizontal
-     * shelf under the finger (grid section or empty area), or the shelf there is already
-     * at its start and cannot scroll further toward it.
-     */
-    private boolean shelfAtStart(RecyclerView contentList, float x, float y) {
-        View child = contentList.findChildViewUnder(x, y);
-        if (child == null) {
-            return true;
-        }
-        View shelfList = child.findViewById(R.id.shelf_list);
-        if (shelfList == null) {
-            return true;
-        }
-        return !shelfList.canScrollHorizontally(-1);
     }
 }

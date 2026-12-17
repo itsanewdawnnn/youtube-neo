@@ -1,6 +1,5 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.browse;
 
-import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -74,8 +73,12 @@ class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.ViewHolder> {
         if (section == null) {
             return -1;
         }
+        return indexOfId(section.getId());
+    }
+
+    int indexOfId(int sectionId) {
         for (int i = 0; i < mSections.size(); i++) {
-            if (mSections.get(i).getId() == section.getId()) {
+            if (mSections.get(i).getId() == sectionId) {
                 return i;
             }
         }
@@ -103,28 +106,22 @@ class SectionAdapter extends RecyclerView.Adapter<SectionAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         BrowseSection section = mSections.get(position);
-        // Settings is pinned in the drawer footer instead. The section stays in the list so that
-        // the presenter's section indexes still line up.
+        // Settings is its own screen, not a chip. Keep it in the adapter so presenter
+        // section indexes stay aligned, but hide it.
         boolean hidden = section.getType() == BrowseSection.TYPE_SETTINGS_GRID;
-        ViewGroup.LayoutParams params = holder.itemView.getLayoutParams();
-        params.height = hidden ? 0 : holder.itemView.getResources()
-                .getDimensionPixelSize(R.dimen.mobile_section_row_height);
-        holder.itemView.setLayoutParams(params);
         holder.itemView.setVisibility(hidden ? View.GONE : View.VISIBLE);
 
         holder.title.setText(section.getTitle());
 
-        if (section.getResId() > 0) {
-            holder.icon.setImageResource(section.getResId());
-            holder.icon.setVisibility(View.VISIBLE);
-        } else {
-            holder.icon.setVisibility(View.INVISIBLE);
-        }
-
         boolean selected = section.getId() == mSelectedId;
-        holder.itemView.setBackgroundColor(selected
-                ? ContextCompat.getColor(holder.itemView.getContext(), R.color.mobile_drawer_selected)
-                : Color.TRANSPARENT);
+        holder.itemView.setBackgroundResource(selected
+                ? R.drawable.bg_yn_chip_selected : R.drawable.bg_yn_chip);
+        int textColor = ContextCompat.getColor(holder.itemView.getContext(), selected
+                ? R.color.yn_chip_selected_text : R.color.mobile_text_primary);
+        holder.title.setTextColor(textColor);
+
+        // YouTube-style category chips are text only.
+        holder.icon.setVisibility(View.GONE);
 
         holder.itemView.setOnClickListener(v -> {
             if (mClick != null) {

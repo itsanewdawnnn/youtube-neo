@@ -5,31 +5,42 @@ import android.app.AlertDialog;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
+import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
+import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
+import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.NotificationPollWorker;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsDialogs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileNotificationPrefs;
-import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.liskovsoft.smartyoutubetv2.mobile.ui.you.YouTabFragment;
 import com.liskovsoft.smartyoutubetv2.mobile.update.LaunchUpdateNotices;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 /**
- * Host for the native phone Home screen. Replaces the TV BrowseActivity for the
- * stmobile flavor (wired in {@link com.liskovsoft.smartyoutubetv2.mobile.ui.main.MobileApplication}).
+ * YouTube Neo root shell. Hosts the top app bar, the five-item bottom navigation
+ * (Home, Shorts, Create, Subscriptions, You), the content fragments and the Create
+ * sheet. See docs/UI_UX_DESIGN.md §4.
  */
 public class MobileBrowseActivity extends MobileActivity {
-    @Override
-    protected boolean hostsMiniPlayer() {
-        return true;
-    }
-
     private static final int REQ_POST_NOTIFICATIONS = 1001;
     /** Re-ask for a revoked notification permission at most once per process, not on every screen. */
     private static boolean sPermissionRechecked;
@@ -37,15 +48,90 @@ public class MobileBrowseActivity extends MobileActivity {
     @Nullable
     private Runnable mAfterPermission;
 
+    public static final int TAB_HOME = 0;
+    public static final int TAB_SHORTS = 1;
+    public static final int TAB_SUBSCRIPTIONS = 3;
+    public static final int TAB_YOU = 4;
+
+    private static final String TAG_BROWSE = "yn_browse";
+    private static final String TAG_YOU = "yn_you";
+    private static final String STATE_TAB = "yn_tab";
+    private static final String STATE_SUBPAGE = "yn_subpage";
+    private static final String STATE_SUBPAGE_TITLE = "yn_subpage_title";
+    private static final String STATE_SUBPAGE_PARENT = "yn_subpage_parent";
+
+    private MobileBrowseFragment mBrowseFragment;
+    private YouTabFragment mYouFragment;
+    private View mTopBar;
+    private View mTopBarBack;
+    private View mTopBarBrand;
+    private TextView mTopBarTitle;
+    private View mBtnSearch;
+    private View mBtnNotifications;
+    private View mBtnAccount;
+    private View mSheetOverlay;
+    private int mCurrentTab = TAB_HOME;
+    private boolean mSubpage;
+    @Nullable
+    private String mSubpageTitle;
+    private int mSubpageParentTab = TAB_HOME;
+    private final int[] mTabIds = {
+            R.id.yn_tab_home, R.id.yn_tab_shorts, R.id.yn_tab_create,
+            R.id.yn_tab_subscriptions, R.id.yn_tab_you};
+    private final int[] mTabIconIds = {
+            R.id.yn_tab_home_icon, R.id.yn_tab_shorts_icon, R.id.yn_create_icon,
+            R.id.yn_tab_subs_icon, R.id.yn_tab_you_icon};
+    private final int[] mTabLabelIds = {
+            R.id.yn_tab_home_label, R.id.yn_tab_shorts_label, R.id.yn_create_label,
+            R.id.yn_tab_subs_label, R.id.yn_tab_you_label};
+
+    @Override
+    protected boolean hostsMiniPlayer() {
+        return true;
+    }
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.mobile_browse_activity);
 
-        if (getSupportFragmentManager().findFragmentById(R.id.mobile_browse_root) == null) {
-            getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.mobile_browse_root, new MobileBrowseFragment())
-                    .commit();
+        if (savedInstanceState != null) {
+            mCurrentTab = savedInstanceState.getInt(STATE_TAB, TAB_HOME);
+            mSubpage = savedInstanceState.getBoolean(STATE_SUBPAGE, false);
+            mSubpageTitle = savedInstanceState.getString(STATE_SUBPAGE_TITLE);
+            mSubpageParentTab = savedInstanceState.getInt(STATE_SUBPAGE_PARENT, TAB_HOME);
+        }
+
+        bindShell();
+        setupTabs();
+
+        FragmentManager fm = getSupportFragmentManager();
+        Fragment browse = fm.findFragmentByTag(TAG_BROWSE);
+        if (browse instanceof MobileBrowseFragment) {
+            mBrowseFragment = (MobileBrowseFragment) browse;
+        } else {
+            mBrowseFragment = new MobileBrowseFragment();
+            fm.beginTransaction().add(R.id.mobile_browse_root, mBrowseFragment, TAG_BROWSE).commitNow();
+        }
+        Fragment you = fm.findFragmentByTag(TAG_YOU);
+        if (you instanceof YouTabFragment) {
+            mYouFragment = (YouTabFragment) you;
+        } else {
+            mYouFragment = new YouTabFragment();
+            fm.beginTransaction().add(R.id.mobile_browse_root, mYouFragment, TAG_YOU)
+                    .hide(mYouFragment).commitNow();
+        }
+
+        if (mSubpage && mSubpageTitle != null) {
+            showBrowseFragment(true);
+            mTopBarBack.setVisibility(View.VISIBLE);
+            mTopBarBrand.setVisibility(View.GONE);
+            mTopBarTitle.setText(mSubpageTitle);
+            updateNavSelection(-1);
+        } else {
+            // Always re-select the visible tab's section: the presenter restores the last
+            // section used (e.g. Playlists), which must not appear under the Home tab.
+            applyTab(mCurrentTab, true);
         }
 
         // One-time launch dialogs, one after another - never stacked.
@@ -60,10 +146,273 @@ public class MobileBrowseActivity extends MobileActivity {
         dialogs.start();
     }
 
+    private void bindShell() {
+        mTopBar = findViewById(R.id.yn_top_bar);
+        mTopBarBack = findViewById(R.id.yn_topbar_back);
+        mTopBarBrand = findViewById(R.id.yn_topbar_brand);
+        mTopBarTitle = findViewById(R.id.yn_topbar_title);
+        mBtnSearch = findViewById(R.id.yn_btn_search);
+        mBtnNotifications = findViewById(R.id.yn_btn_notifications);
+        mBtnAccount = findViewById(R.id.yn_btn_account);
+        mSheetOverlay = findViewById(R.id.yn_sheet_overlay);
+
+        mTopBarBack.setOnClickListener(v -> handleBack());
+        mBtnSearch.setOnClickListener(v ->
+                SearchPresenter.instance(this).startSearch(null));
+        mBtnNotifications.setOnClickListener(v ->
+                openSectionSubpage(MediaGroup.TYPE_NOTIFICATIONS, getString(R.string.yn_notifications_title)));
+        mBtnAccount.setOnClickListener(v ->
+                AccountSelectionPresenter.instance(this).nextAccountOrDialog());
+        mBtnAccount.setOnLongClickListener(v -> {
+            AccountSettingsPresenter.instance(this).show();
+            return true;
+        });
+        refreshAccountIcon();
+    }
+
+    private void setupTabs() {
+        findViewById(R.id.yn_tab_home).setOnClickListener(v -> selectTab(TAB_HOME));
+        findViewById(R.id.yn_tab_shorts).setOnClickListener(v -> selectTab(TAB_SHORTS));
+        findViewById(R.id.yn_tab_create).setOnClickListener(v -> openCreateSheet());
+        findViewById(R.id.yn_tab_subscriptions).setOnClickListener(v -> selectTab(TAB_SUBSCRIPTIONS));
+        findViewById(R.id.yn_tab_you).setOnClickListener(v -> selectTab(TAB_YOU));
+
+        setupCreateSheet();
+    }
+
+    private void setupCreateSheet() {
+        findViewById(R.id.yn_sheet_scrim).setOnClickListener(v -> closeCreateSheet());
+        int[] rows = {R.id.yn_create_upload, R.id.yn_create_live, R.id.yn_create_post, R.id.yn_create_short};
+        for (int id : rows) {
+            findViewById(id).setOnClickListener(v -> {
+                closeCreateSheet();
+                Toast.makeText(this, R.string.yn_create_unavailable, Toast.LENGTH_LONG).show();
+            });
+        }
+    }
+
+    private void openCreateSheet() {
+        if (mSheetOverlay.getVisibility() == View.VISIBLE) {
+            return;
+        }
+        mSheetOverlay.setVisibility(View.VISIBLE);
+        View scrim = findViewById(R.id.yn_sheet_scrim);
+        View sheet = findViewById(R.id.yn_create_sheet);
+        scrim.setAlpha(0f);
+        scrim.animate().alpha(1f).setDuration(160).start();
+        sheet.post(() -> {
+            float h = sheet.getHeight() > 0 ? sheet.getHeight() : 400f;
+            sheet.setTranslationY(h);
+            sheet.animate().translationY(0f).setDuration(200).start();
+        });
+    }
+
+    private void closeCreateSheet() {
+        if (mSheetOverlay == null || mSheetOverlay.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        View scrim = findViewById(R.id.yn_sheet_scrim);
+        View sheet = findViewById(R.id.yn_create_sheet);
+        scrim.animate().alpha(0f).setDuration(150)
+                .withEndAction(() -> mSheetOverlay.setVisibility(View.GONE)).start();
+        sheet.animate().translationY(Math.max(sheet.getHeight(), 400)).setDuration(150).start();
+    }
+
+    /** Home feed, or the upstream guest fallback (Music) when anonymous with no history. */
+    private int homeSectionId() {
+        ServiceManager service = YouTubeServiceManager.instance();
+        boolean signed = service.getSignInService() != null && service.getSignInService().isSigned();
+        if (!signed && VideoStateService.instance(this).isEmpty()) {
+            return MediaGroup.TYPE_MUSIC;
+        }
+        return MediaGroup.TYPE_HOME;
+    }
+
+    /** Bottom navigation tap. */
+    public void selectTab(int tab) {
+        if (mSheetOverlay != null && mSheetOverlay.getVisibility() == View.VISIBLE) {
+            closeCreateSheet();
+        }
+        applyTab(tab, true);
+    }
+
+    private void applyTab(int tab, boolean navigate) {
+        mSubpage = false;
+        mCurrentTab = tab;
+        mTopBarBack.setVisibility(View.GONE);
+        mTopBarBrand.setVisibility(View.VISIBLE);
+        updateNavSelection(tab);
+
+        switch (tab) {
+            case TAB_SHORTS:
+                mTopBarTitle.setText(R.string.yn_tab_shorts);
+                mTopBarBrand.setVisibility(View.GONE);
+                showBrowseFragment(true);
+                if (navigate && mBrowseFragment != null) {
+                    mBrowseFragment.setChipsVisible(false);
+                    mBrowseFragment.showSection(MediaGroup.TYPE_SHORTS);
+                }
+                break;
+            case TAB_SUBSCRIPTIONS:
+                mTopBarTitle.setText(R.string.yn_tab_subscriptions);
+                mTopBarBrand.setVisibility(View.GONE);
+                showBrowseFragment(true);
+                if (navigate && mBrowseFragment != null) {
+                    mBrowseFragment.setChipsVisible(false);
+                    mBrowseFragment.showSection(MediaGroup.TYPE_SUBSCRIPTIONS);
+                }
+                break;
+            case TAB_YOU:
+                mTopBarTitle.setText(R.string.yn_tab_you);
+                mTopBarBrand.setVisibility(View.GONE);
+                showBrowseFragment(false);
+                if (mYouFragment != null) {
+                    mYouFragment.refreshAccount();
+                }
+                break;
+            case TAB_HOME:
+            default:
+                mTopBarTitle.setText(R.string.app_name);
+                showBrowseFragment(true);
+                if (navigate && mBrowseFragment != null) {
+                    mBrowseFragment.setChipsVisible(true);
+                    // Match the presenter's guest fallback: anonymous users with an empty
+                    // history get the Music feed instead of an empty Home sign-in prompt.
+                    mBrowseFragment.showSection(homeSectionId());
+                }
+                break;
+        }
+    }
+
     /**
-     * Upload notifications are opt-in and off by default, so a fresh install (including the
-     * package-id rename, which reinstalled everyone) silently never polls. Ask once, when signed in
-     * (the poll needs an account). If they're on but the permission was revoked, ask for it again.
+     * Open a section (History, Playlists, Notifications, Music, ...) as a subpage with a
+     * top-bar Back arrow. Bottom navigation stays visible so every tab stays reachable.
+     */
+    public void openSectionSubpage(int sectionId, String title) {
+        if (mCurrentTab != TAB_YOU && mCurrentTab != TAB_HOME) {
+            mSubpageParentTab = mCurrentTab;
+        } else {
+            mSubpageParentTab = mCurrentTab;
+        }
+        mSubpage = true;
+        mSubpageTitle = title;
+        mTopBarBack.setVisibility(View.VISIBLE);
+        mTopBarBrand.setVisibility(View.GONE);
+        mTopBarTitle.setText(title);
+        updateNavSelection(-1);
+        showBrowseFragment(true);
+        if (mBrowseFragment != null) {
+            mBrowseFragment.setChipsVisible(false);
+            mBrowseFragment.showSection(sectionId);
+        }
+    }
+
+    private void showBrowseFragment(boolean showBrowse) {
+        FragmentManager fm = getSupportFragmentManager();
+        if (mBrowseFragment == null || mYouFragment == null) {
+            return;
+        }
+        androidx.fragment.app.FragmentTransaction tx = fm.beginTransaction();
+        if (showBrowse) {
+            if (mYouFragment.isAdded() && !mYouFragment.isHidden()) {
+                tx.hide(mYouFragment);
+            }
+            if (!mBrowseFragment.isAdded()) {
+                tx.add(R.id.mobile_browse_root, mBrowseFragment, TAG_BROWSE);
+            } else if (mBrowseFragment.isHidden()) {
+                tx.show(mBrowseFragment);
+            }
+        } else {
+            if (mBrowseFragment.isAdded() && !mBrowseFragment.isHidden()) {
+                tx.hide(mBrowseFragment);
+            }
+            if (!mYouFragment.isAdded()) {
+                tx.add(R.id.mobile_browse_root, mYouFragment, TAG_YOU);
+            } else if (mYouFragment.isHidden()) {
+                tx.show(mYouFragment);
+            }
+        }
+        tx.commitNow();
+    }
+
+    private void updateNavSelection(int selectedTab) {
+        int selected = ContextCompat.getColor(this, R.color.yn_nav_selected);
+        int unselected = ContextCompat.getColor(this, R.color.yn_nav_unselected);
+        for (int i = 0; i < mTabIds.length; i++) {
+            boolean active = i == selectedTab;
+            ImageView icon = findViewById(mTabIconIds[i]);
+            TextView label = findViewById(mTabLabelIds[i]);
+            int color = active ? selected : unselected;
+            if (icon != null) {
+                icon.setColorFilter(color);
+            }
+            if (label != null) {
+                label.setTextColor(color);
+            }
+        }
+    }
+
+    /** Update the top-bar avatar from the selected account. */
+    public void refreshAccountIcon() {
+        ImageView account = findViewById(R.id.yn_btn_account);
+        if (account == null) {
+            return;
+        }
+        Account current = MediaServiceManager.instance().getSelectedAccount();
+        if (current != null && current.getAvatarImageUrl() != null) {
+            account.clearColorFilter();
+            Glide.with(this)
+                    .load(current.getAvatarImageUrl())
+                    .placeholder(R.drawable.browse_title_account)
+                    .circleCrop()
+                    .into(account);
+        } else {
+            Glide.with(this).clear(account);
+            account.setColorFilter(ContextCompat.getColor(this, R.color.mobile_text_primary));
+            account.setImageResource(R.drawable.browse_title_account);
+        }
+    }
+
+    @Override
+    public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
+        if (mSheetOverlay != null && mSheetOverlay.getVisibility() == View.VISIBLE) {
+            closeCreateSheet();
+            return;
+        }
+        if (mSubpage) {
+            int parent = mSubpageParentTab;
+            mSubpage = false;
+            if (parent == TAB_YOU) {
+                applyTab(parent, false);
+            } else {
+                applyTab(parent, true);
+            }
+            return;
+        }
+        if (mCurrentTab != TAB_HOME) {
+            applyTab(TAB_HOME, true);
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB, mCurrentTab);
+        outState.putBoolean(STATE_SUBPAGE, mSubpage);
+        outState.putString(STATE_SUBPAGE_TITLE, mSubpageTitle);
+        outState.putInt(STATE_SUBPAGE_PARENT, mSubpageParentTab);
+    }
+
+    /**
+     * Upload notifications are opt-in and off by default, so a fresh install silently never
+     * polls. Ask once, when signed in (the poll needs an account). If they're on but the
+     * permission was revoked, ask for it again.
      */
     private void checkUploadNotifications(Runnable done) {
         if (MobileNotificationPrefs.isEnabled(this)) {
@@ -107,8 +456,7 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /**
      * Ask for the Android 13+ POST_NOTIFICATIONS runtime permission. No-op below API 33 (granted at
-     * install) or when already granted. Called when the user turns on Upload notifications from
-     * Settings — posting silently no-ops without it, so this is best-effort and never blocks the UI.
+     * install) or when already granted.
      */
     public void requestPostNotificationsPermission() {
         requestPostNotificationsPermission(null);
@@ -131,6 +479,7 @@ public class MobileBrowseActivity extends MobileActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshAccountIcon();
         // The theme was changed on the Settings screen that sat on top of us.
         if (MobileSettingsRows.consumeThemeChanged()) {
             recreate();

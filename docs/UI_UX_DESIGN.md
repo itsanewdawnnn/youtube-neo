@@ -4,7 +4,8 @@ Tanggal: 17 Desember 2026
 Acuan pengalaman pengguna: **YouTube Android untuk smartphone** (bukan Android TV/SmartTube).
 Dasar: [AUDIT_TAHAP_2.md](AUDIT_TAHAP_2.md), struktur kode aktual `smarttubetv/src/stmobile`,
 `common`, `MediaServiceCore`.
-Status: rancangan selesai; **belum ada implementasi UI** pada tahap ini.
+Status: rancangan selesai. Implementasi awal (Fase 0–3 sebagian) sudah berjalan; lihat
+[IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md) untuk status aktual dan keterbatasan.
 
 ---
 
