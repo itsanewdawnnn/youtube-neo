@@ -177,6 +177,18 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
 - Aktivasi runtime SponsorBlock, DeArrow, Return YouTube Dislike (entri Settings terlihat; engine tidak diubah).
 - Build release, signing, minify, update APK dari rilis.
 
+### 5.5 Pengujian fitur yang sebelumnya belum diverifikasi (18 Desember 2026)
+
+Build dan unit test lulus (`assembleStmobileDebug`, `testStmobileDebugUnitTest` 182 tes, 0 gagal). APK x86 dipasang di AVD `Small_Phone` (API 28).
+
+| Pengujian | Hasil | Bukti yang diamati |
+|---|---|---|
+| Login / sign-in | Alur berjalan | Kode `VYR BQS VSVW` ditampilkan; tombol CONTINUE IN BROWSER membuka WebView Google; tidak ada `FATAL EXCEPTION`. Login tidak diselesaikan karena tidak ada akun Google. |
+| Modern chrome (player style Modern) | Berfungsi | `modernChrome=true` pada pemutar reguler; tap video menampilkan overlay modern; tombol more membuka sheet aksi. |
+| Pengunduhan offline sampai selesai | Belum selesai | Entry point `OfflineDownloads.saveWithNotice` tersedia di modern chrome; pemicu UI dan verifikasi download selesai belum diuji karena keterbatasan interaksi emulator. |
+| Cast | Belum diuji | Tombol cast teridentifikasi di top bar (`yn_btn_cast`); tidak ada perangkat cast. |
+| Notifikasi latar | Belum diuji | Tidak ada notifikasi yang muncul selama pengujian. |
+
 ---
 
 ## 6. Status Fitur Aktual
