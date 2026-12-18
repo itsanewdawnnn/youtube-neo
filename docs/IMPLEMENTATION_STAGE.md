@@ -394,3 +394,15 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
   `ic_yn_settings_outline.xml` (baru), `bg_shorts_nav.xml` (baru), `mipmap-*/ic_launcher*.png`,
   `res/values/strings.xml`, `docs/UI_UX_DESIGN.md`, `docs/KNOWN_ISSUES.md`,
   `docs/IMPLEMENTATION_STAGE.md`.
+
+## 9. Audit dan Pembersihan Source Code (18 Desember 2026)
+
+Ruang lingkup: `smarttubetv/src/stmobile` dan perubahan `common` milik YouTube Neo. Pembersihan tidak mengubah perilaku aplikasi.
+
+- **Dead code:** menghapus import tak terpakai di `MobileBrowseActivity`, `MobileBrowseFragment`, `MobileChannelFragment`, `MobileApplication`, `MobilePlaybackFragment`; menghapus `MobileBrowseFragment.showEmptyMessage`, `ModernPlayerChrome.isEverydaySetting`, `CastPrefs.screenName`, `CastPrefs.screenId`, `CastPrefs.forgetScreen`, `CastPrefs.saveScreen` beserta pemanggilannya; menghapus `shortsNavIcon` di `MobilePlaybackFragment` dan memakai `MobileBrowseActivity.navIcon` yang sama.
+- **Resource tak terpakai:** menghapus token warna `yn_on_accent`, `yn_background`, `yn_surface`, `yn_text_primary`, `yn_text_secondary`, `mobile_primary_dark`, `mobile_drawer_selected`; dimens `mobile_section_row_height`, `mobile_drawer_width` (termasuk override tablet); 21 string drawer/About/Explore/akun yang tidak direferensikan; 10 ID layout yang tidak dipakai; serta empat berkas log crash di root aplikasi.
+- **Dipertahankan dengan alasan:** `lb_playback_controls_padding_bottom` dipakai kode Leanback; `yn_hello_world` dipakai layout kontrol yang dioverride; resource `main`/TV dan dependensi Gradle tidak dihapus karena dipakai flavor TV atau sinkronisasi upstream; `SimplePlaybackSettings` dan string `simple_playback_*` dipakai fitur pengaturan pemutar; seluruh layar TV yang masih dirutekan `MobileApplication` dipertahankan.
+- **Duplikasi:** hanya `navIcon`/`shortsNavIcon` yang digabung karena identik. Duplikasi kecil lain (`stopSwipeRefresh`, `prefs`, `pendingIntentFlags`, `clear`) sengaja dipertahankan agar tidak menambah abstraksi atau mengubah kelas.
+- **Dokumen:** token warna, jumlah item navigasi, daftar ikon, dan status drawer/Explore di `docs/UI_UX_DESIGN.md` diselaraskan dengan kode. Bagian 1-7 di dokumen ini adalah catatan historis; status terbaru ada di bagian 8 dan 9.
+- **Validasi:** `:smarttubetv:assembleStmobileDebug` lulus; `:smarttubetv:testStmobileDebugUnitTest` lulus 182 tes (0 gagal, 0 error, 21 kelas); `periksa-dokumen.mjs` 73 temuan (baseline 75). Android Lint menemukan 57 error dan 500 warning, sebagian besar dari manifest/resource TV dan library (`MissingLeanbackLauncher`, `UnusedResources` main); lint tidak dijadikan gerbang karena error manifest androidTest/library merupakan masalah lama di luar perubahan ini.
+- **Emulator (Small_Phone, API 28, x86):** build terpasang dan diluncurkan; Home memuat feed; tab You, Settings, Downloads, Notifications, Search, video biasa (status siap), dan Shorts (status siap) terbuka tanpa `FATAL EXCEPTION`. Yang belum diverifikasi ulang: login, pengunduhan offline sampai selesai, notifikasi latar, dan cast.

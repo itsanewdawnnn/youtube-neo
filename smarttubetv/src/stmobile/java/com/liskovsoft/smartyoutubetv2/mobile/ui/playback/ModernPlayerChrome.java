@@ -667,11 +667,6 @@ final class ModernPlayerChrome {
         return id == R.id.action_subscribe || id == R.id.action_playback_queue || id == R.id.action_info;
     }
 
-    private static boolean isEverydaySetting(Action action) {
-        long id = action.getId();
-        return id == R.id.action_video_speed || id == R.id.action_repeat;
-    }
-
     // ---- Actions -------------------------------------------------------------------------------
 
     /** The glue's full action set (the user's "Setup player buttons" list), in row order. */

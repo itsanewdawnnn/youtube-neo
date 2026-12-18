@@ -23,8 +23,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.mobile.cast.CastController;
 import com.liskovsoft.smartyoutubetv2.mobile.cast.CastPicker;
@@ -37,11 +35,6 @@ import com.liskovsoft.smartyoutubetv2.mobile.update.LaunchUpdateNotices;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
-/**
- * YouTube Neo root shell. Hosts the top app bar, the five-item bottom navigation
- * (Home, Shorts, Create, Subscriptions, You), the content fragments and the Create
- * sheet. See docs/UI_UX_DESIGN.md §4.
- */
 public class MobileBrowseActivity extends MobileActivity {
     private static final int REQ_POST_NOTIFICATIONS = 1001;
     /** Re-ask for a revoked notification permission at most once per process, not on every screen. */
@@ -338,7 +331,7 @@ public class MobileBrowseActivity extends MobileActivity {
         }
     }
 
-    private static int navIcon(int index, boolean active) {
+    public static int navIcon(int index, boolean active) {
         switch (index) {
             case 0:
                 return active ? R.drawable.ic_shorts_nav_home : R.drawable.ic_shorts_nav_home_outline;

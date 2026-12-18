@@ -46,7 +46,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.ChatReceiver
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SuggestionsController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerUI;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -2003,24 +2002,11 @@ public class MobilePlaybackFragment extends PlaybackFragment {
                 if (i == 3 && mShortsYouIsAvatar) {
                     icon.clearColorFilter();
                 } else {
-                    icon.setImageResource(shortsNavIcon(i, active));
+                    icon.setImageResource(MobileBrowseActivity.navIcon(i, active));
                     icon.setColorFilter(color);
                 }
             }
             if (label != null) label.setTextColor(color);
-        }
-    }
-
-    private static int shortsNavIcon(int index, boolean active) {
-        switch (index) {
-            case 0:
-                return active ? R.drawable.ic_shorts_nav_home : R.drawable.ic_shorts_nav_home_outline;
-            case 2:
-                return active ? R.drawable.ic_shorts_nav_subs : R.drawable.ic_shorts_nav_subs_outline;
-            case 3:
-                return active ? R.drawable.ic_shorts_nav_you : R.drawable.ic_shorts_nav_you_outline;
-            default:
-                return R.drawable.ic_yn_shorts;
         }
     }
 

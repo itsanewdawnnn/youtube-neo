@@ -70,7 +70,6 @@ final class MobileSettingsRows {
                 upstream.put(item.title, item);
             }
         }
-        // Not listed on phones. "About": upstream's TV-oriented panel; the drawer footer has ours.
         // Remote control and Auto frame rate are TV-side features (docs/KNOWN_ISSUES.md).
         upstream.remove(context.getString(R.string.settings_about));
         upstream.remove(context.getString(R.string.settings_remote_control));

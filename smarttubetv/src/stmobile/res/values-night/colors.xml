@@ -15,11 +15,6 @@
     <color name="brand_accent_on">#FFFFFFFF</color>
 
     <color name="yn_accent">@color/brand_accent</color>
-    <color name="yn_on_accent">@color/brand_accent_on</color>
-    <color name="yn_background">@color/brand_primary</color>
-    <color name="yn_surface">@color/mobile_surface</color>
-    <color name="yn_text_primary">@color/brand_on_primary</color>
-    <color name="yn_text_secondary">#FFAAAAAA</color>
     <color name="yn_chip_selected">#FFFFFFFF</color>
     <color name="yn_chip_selected_text">#FF0F0F0F</color>
     <color name="yn_nav_selected">#FFFFFFFF</color>
@@ -30,11 +25,9 @@
     <color name="mobile_background">@color/brand_primary</color>
     <color name="mobile_surface">#FF212121</color>
     <color name="mobile_primary">@color/brand_primary</color>
-    <color name="mobile_primary_dark">@color/brand_primary_dark</color>
     <color name="mobile_accent">@color/brand_accent</color>
     <color name="mobile_text_primary">@color/brand_on_primary</color>
     <color name="mobile_text_secondary">#FFAAAAAA</color>
-    <color name="mobile_drawer_selected">#33FFFFFF</color>
 
     <color name="mobile_divider">#33FFFFFF</color>
     <color name="mobile_thumbnail_placeholder">#000000</color>

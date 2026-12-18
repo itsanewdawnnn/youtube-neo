@@ -9,7 +9,6 @@
 -->
 <resources>
     <color name="brand_primary">#000000</color>
-    <color name="yn_background">@color/brand_primary</color>
     <color name="mobile_surface">#141414</color>
     <color name="mobile_chip_background">#FF1C1C1C</color>
     <color name="mobile_divider">#3DFFFFFF</color>

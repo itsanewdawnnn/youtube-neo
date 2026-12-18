@@ -188,7 +188,6 @@ public final class CastController {
     private void startSession(LoungeProtocol.Screen screen, String tvName, String videoId, String title, long positionMs, Callback callback) {
         mScreen = screen;
         mTvName = tvName != null && !tvName.isEmpty() ? tvName : mContext.getString(R.string.mobile_cast_tv_default);
-        CastPrefs.saveScreen(mContext, screen.screenId, mTvName);
         LoungeClient client = new LoungeClient(CastPrefs.deviceId(mContext), "SmarterTube (" + Build.MODEL + ")");
         mClient = client;
         client.connect(screen, new LoungeClient.Listener() {

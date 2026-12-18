@@ -14,8 +14,6 @@
     <string name="mobile_signin_error_network">Couldn\'t reach Google. Check your connection, then try again.</string>
     <string name="mobile_signin_error_account">Google approved the sign-in, but your account couldn\'t be loaded. Please try again.</string>
     <string name="mobile_search_hint">Search YouTube</string>
-    <string name="mobile_account_hint">Switch account</string>
-    <string name="mobile_menu_hint">Menu</string>
     <string name="mobile_search_no_results">No results found.</string>
     <string name="mobile_search_filters">Search filters</string>
     <string name="mobile_search_voice">Voice search</string>
@@ -24,22 +22,15 @@
 
     <!-- About screen -->
     <string name="mobile_about_title">About YouTube Neo</string>
-    <string name="mobile_about_drawer_entry">About YouTube Neo</string>
     <string name="mobile_about_tagline">Phone &amp; tablet YouTube client</string>
     <string name="mobile_about_version">Version %1$s</string>
     <string name="mobile_about_body">YouTube Neo is a phone and tablet YouTube client based on SmarterTube, a fork of SmartTube by yuliskov. The YouTube client code is upstream\'s work, merged from upstream on every release. YouTube Neo adds its own phone UI and branding on top.\n\nLicensed under MIT, same as upstream.</string>
-    <string name="mobile_about_link_upstream">Upstream: github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_link_star">Star on GitHub</string>
     <string name="mobile_about_link_share">Share YouTube Neo</string>
     <string name="mobile_about_link_report">Report a problem</string>
-    <string name="mobile_about_link_telegram">Community on Telegram</string>
-    <string name="mobile_about_link_discord">Community on Discord</string>
     <string name="mobile_about_share_text">YouTube Neo, a phone YouTube client: %1$s</string>
     <string name="mobile_about_no_browser">No app can open this link: %1$s</string>
     <string name="mobile_about_url_report" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/issues/new</string>
-    <string name="mobile_about_url_telegram" translatable="false">https://t.me/SmarterTubeApp</string>
-    <string name="mobile_about_url_discord" translatable="false">https://discord.gg/kVCkEWvEjt</string>
-    <string name="mobile_about_url_upstream" translatable="false">https://github.com/yuliskov/SmartTube</string>
     <string name="mobile_about_url_fork" translatable="false">https://github.com/itsanewdawnnn/youtube-neo</string>
     <string name="mobile_about_check_updates">Check for updates</string>
     <string name="mobile_about_checking">Checking…</string>
@@ -138,7 +129,6 @@
     <!-- Upload notifications (Part 2 - push) -->
     <string name="mobile_card_avatars_title">Channel avatars on cards</string>
     <string name="mobile_notifications_title">Upload notifications</string>
-    <string name="mobile_notifications_summary">Get notified when channels you follow upload</string>
     <string name="mobile_notifications_option_on">On</string>
     <string name="mobile_notifications_option_all">All subscriptions</string>
     <string name="mobile_notifications_option_bell">Only channels with the bell on \"All\"</string>
@@ -193,7 +183,6 @@
 
 
     <!-- Offline saving (stmobile). -->
-    <string name="mobile_offline_drawer_entry">Saved videos</string>
     <string name="mobile_offline_player_row">Save offline</string>
     <string name="mobile_offline_title">Saved videos</string>
     <string name="mobile_offline_back">Back</string>
@@ -276,17 +265,7 @@
     <string name="yn_you_downloads">Downloads</string>
     <string name="yn_you_notifications">Notifications</string>
     <string name="yn_you_settings">Settings</string>
-    <string name="yn_you_manage_accounts">Manage accounts</string>
     <string name="yn_you_about">About YouTube Neo</string>
-    <string name="yn_you_explore">Explore</string>
-    <string name="yn_explore_music">Music</string>
-    <string name="yn_explore_gaming">Gaming</string>
-    <string name="yn_explore_news">News</string>
-    <string name="yn_explore_sports">Sports</string>
-    <string name="yn_explore_live">Live</string>
-    <string name="yn_explore_trending">Trending</string>
-    <string name="yn_explore_kids">Kids</string>
-    <string name="yn_explore_movies">Movies</string>
     <string name="yn_notifications_title">Notifications</string>
     <string name="yn_history_title">History</string>
     <string name="yn_playlists_title">Playlists</string>

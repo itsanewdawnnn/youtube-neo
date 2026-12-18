@@ -5,7 +5,6 @@
     query suggestions (while typing) or the results list (after a search).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/search_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"

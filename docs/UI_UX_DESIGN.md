@@ -34,19 +34,21 @@ besar. Token baru ditambahkan di `values/colors.xml`, `values-night/colors.xml`,
 
 | Token | Light | Dark | Pure black | Pemakaian |
 |---|---|---|---|---|
-| `yn_bg` (`mobile_background`) | `#FFFFFF` | `#0F0F0F` | `#000000` | Latar layar, player background |
-| `yn_surface` (`mobile_surface`) | `#F2F2F2` | `#212121` | `#141414` | Bottom sheet, kartu dialog, menu |
-| `yn_surface_variant` (`mobile_chip_background`) | `#EDEDED` | `#272727` | `#1C1C1C` | Chip, tombol pill, search field |
-| `yn_text_primary` (`mobile_text_primary`) | `#0F0F0F` | `#FFFFFF` | `#FFFFFF` | Judul, teks utama |
-| `yn_text_secondary` (`mobile_text_secondary`) | `#606060` | `#AAAAAA` | `#AAAAAA` | Metadata, subjudul |
-| `yn_divider` (`mobile_divider`) | `#1F000000` | `#33FFFFFF` | `#3DFFFFFF` | Garis pemisah |
+| `mobile_background` (`brand_primary`) | `#FFFFFF` | `#0F0F0F` | `#000000` | Latar layar, player background |
+| `mobile_surface` | `#F9F9F9` | `#212121` | `#141414` | Bottom sheet, kartu dialog, menu |
+| `mobile_chip_background` | `#EDEDED` | `#272727` | `#1C1C1C` | Chip, tombol pill, search field |
+| `mobile_text_primary` (`brand_on_primary`) | `#000000` | `#FFFFFF` | `#FFFFFF` | Judul, teks utama |
+| `mobile_text_secondary` | `#555555` | `#AAAAAA` | `#AAAAAA` | Metadata, subjudul |
+| `mobile_divider` | `#1F000000` | `#33FFFFFF` | `#3DFFFFFF` | Garis pemisah |
 | `yn_accent` (`brand_accent`) | `#FF0000` | `#FF0000` | `#FF0000` | Tab aktif, progress tontonan, tombol utama, seek bar aktif |
-| `yn_on_accent` | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | Teks/ikon di atas merah |
-| `yn_link` | `#065FD4` | `#3EA6FF` | `#3EA6FF` | Link di deskripsi/komentar |
-| `yn_scrim` (`mobile_scrim`) | `#99000000` | `#99000000` | `#99000000` | Latar belakang sheet/dialog |
-| `yn_badge` | `#CC000000` | `#CC000000` | `#CC000000` | Latar durasi di thumbnail |
-| `yn_skeleton` (`mobile_thumbnail_placeholder`) | `#E0E0E0` | `#000000` | `#000000` | Placeholder thumbnail |
-| `yn_like` | `#0F0F0F` | `#FFFFFF` | `#FFFFFF` | Ikon like aktif (YouTube memakai warna teks, bukan merah) |
+| `yn_chip_selected` / `yn_chip_selected_text` | `#0F0F0F` / `#FFFFFF` | `#FFFFFF` / `#0F0F0F` | `#FFFFFF` / `#0F0F0F` | Chip terpilih |
+| `yn_nav_selected` / `yn_nav_unselected` | `#0F0F0F` / `#606060` | `#FFFFFF` / `#AAAAAA` | `#FFFFFF` / `#AAAAAA` | Item bottom nav |
+| `yn_signin_button` / `yn_signin_button_text` | `#065FD4` / `#FFFFFF` | `#3EA6FF` / `#0F0F0F` | `#3EA6FF` / `#0F0F0F` | Tombol sign-in di Home |
+| `mobile_scrim` | `#99000000` | `#99000000` | `#99000000` | Latar belakang sheet/dialog |
+| `mobile_thumbnail_placeholder` | `#E0E0E0` | `#000000` | `#000000` | Placeholder thumbnail |
+| `mobile_playlist_stack_back` / `front` | `#C4C4C4` / `#9E9E9E` | `#3A3A3A` / `#5A5A5A` | `#3A3A3A` / `#5A5A5A` | Kartu playlist |
+| `mobile_dialog_background` | `#FFFFFF` | `#424242` | `#161616` | Dialog |
+| `mobile_modern_sheet` | `#212121` | `#212121` | `#141414` | Sheet pemutar modern |
 
 Catatan: aksen lama `#FFB300` (amber kekuningan) diganti merah `#FF0000` melalui token `brand_accent`.
 Semua teks harus memenuhi kontras minimal WCAG AA (4.5:1 untuk teks normal).
@@ -75,7 +77,7 @@ jangan memakai teks lebih kecil dari 11sp; teks ikut skala ukuran font sistem.
 - Grid dasar 4dp: 4, 8, 12, 16, 20, 24, 32.
 - Padding horizontal layar: **16dp** (list/grid), 12dp antar-kartu.
 - Kartu video: thumbnail radius **12dp**, badge durasi radius 4dp, avatar channel bulat 36dp (list) / 40dp (grid).
-- Bottom navigation: tinggi **56dp** + inset navigation bar; 5 item sama lebar; ikon 24dp + label 11sp.
+- Bottom navigation: tinggi **56dp** + inset navigation bar; 4 item sama lebar; ikon 24dp + label 11sp.
 - Top app bar: tinggi **56dp** (di bawah status bar/inset), ikon 48dp target sentuh.
 - List row: minimal 56dp; item pengaturan 56–64dp; tombol pill tinggi 36dp, radius penuh.
 - Bottom sheet: radius atas 16dp, handle 32×4dp, padding 16dp.
@@ -83,21 +85,13 @@ jangan memakai teks lebih kecil dari 11sp; teks ikut skala ukuran font sistem.
 
 ### 2.4 Ikonografi
 
-- Gaya: Material-style outline, 24dp, tint `yn_text_primary`; item aktif bottom nav memakai bentuk filled/berat.
-- Aset yang **sudah ada** dan dapat dipakai ulang: `ic_shorts_nav_home(_outline)`, `ic_shorts_nav_shorts`,
-  `ic_shorts_nav_subs(_outline)`, `ic_shorts_nav_you(_outline)`, `ic_shorts_nav_playlists`,
-  `ic_modern_cc`, `ic_modern_settings`, `ic_modern_more`, `ic_modern_share`, `ic_modern_save`,
-  `ic_modern_fullscreen(_exit)`, `ic_modern_collapse`, `ic_player_skip_previous/next`,
-  `ic_shorts_like/dislike/comments/channel/heart/pause/play/back`, `ic_cast`, `ic_mini_*`,
-  `ic_drawer_about`, `ic_yn_settings_outline`.
-- Ikon **baru yang perlu dibuat** (vector drawable XML):
-  - `ic_nav_home`, `ic_nav_shorts`, `ic_nav_create` (plus dalam pill), `ic_nav_subs`, `ic_nav_you`
-    (versi state aktif/nonaktif; dapat diturunkan dari `ic_shorts_nav_*`).
-  - `ic_topbar_cast`, `ic_topbar_notifications`, `ic_topbar_search`, `ic_topbar_back`,
-    `ic_topbar_more`, `ic_topbar_close`.
-  - `ic_action_like`, `ic_action_dislike`, `ic_action_share`, `ic_action_save`, `ic_action_download`,
-    `ic_action_queue`, `ic_action_report`.
-  - `ic_tab_videos`, `ic_tab_shorts`, `ic_tab_live`, `ic_tab_playlists` (opsional untuk tab channel).
+- Gaya: Material-style outline, 24dp, tint `mobile_text_primary`; item aktif bottom nav memakai bentuk filled/berat.
+- Aset ikon di `res/drawable/`: `ic_shorts_nav_home(_outline)`, `ic_yn_shorts`, `ic_shorts_nav_subs(_outline)`,
+  `ic_shorts_nav_you(_outline)`, `ic_shorts_nav_playlists`, `ic_modern_*`, `ic_player_skip_previous/next`,
+  `ic_shorts_*`, `ic_cast`, `ic_mini_*`, `ic_yn_back`, `ic_yn_bell`, `ic_yn_chevron`, `ic_yn_close`,
+  `ic_yn_download`, `ic_yn_history`, `ic_yn_mic`, `ic_yn_more`, `ic_yn_search`,
+  `ic_yn_settings_outline`, `ic_yn_timer`, `ic_yn_tune`, `ic_yn_video`, `ic_launcher_foreground`,
+  `ic_brand_logo`, `splash_logo`.
   - Ikon launcher YouTube Neo memakai ikon play resmi YouTube (latar putih, bentuk play merah `#FF0033`, segitiga putih) untuk adaptive foreground dan seluruh mipmap legacy/round.
   - Logo header Home memakai ikon play resmi YouTube (rasio 28,57:20) di kiri teks "YouTube Neo".
 
@@ -164,12 +158,11 @@ Root: MobileBrowseActivity (singleTask)
     Channels, Playlists, Saved videos, Blocked channels, Playback queue, Cast remote.
 ```
 
-Perbedaan dengan kondisi sekarang (hasil audit):
+Kondisi aktual:
 
-- Sekarang: Home memakai **DrawerLayout** (`mobile_browse_fragment.xml`) + toolbar 56dp;
-  bottom nav sudah menjadi navigasi utama di **root** (`MobileBrowseActivity`) dengan 4 item
-  (Home, Shorts, Subscriptions, You); tombol Create dihapus 18 Desember 2026. Drawer lama
-  dipertahankan sebagai menu sekunder di dalam You/Settings.
+- Home tidak memakai DrawerLayout lagi; drawer dan toolbar lama sudah dihapus. Top app bar dan
+  bottom nav 4 item (Home, Shorts, Subscriptions, You) berada di `MobileBrowseActivity`; tombol
+  Create dihapus 18 Desember 2026. Section sekunder dibuka sebagai subhalaman atau dari tab You.
 
 ---
 
@@ -277,7 +270,7 @@ Subscriptions, You.
 ```
 
 - Menggunakan `BrowsePresenter` section `MediaGroup.TYPE_SUBSCRIPTIONS`; daftar channel
-  memakai section `TYPE_CHANNELS` (yang saat ini ada di drawer).
+  memakai section `TYPE_CHANNELS`.
 - Bila belum login: `YnEmptyState` "Sign in to see updates from your channels" + tombol Sign in.
 
 ### 4.5 You
@@ -308,8 +301,7 @@ Subscriptions, You.
 
 - Bila belum login: avatar placeholder + "Sign in" (tombol) di header, pintasan tetap ada
   (History/Downloads/Playlists lokal).
-- Footer drawer lama (Settings, Saved videos, About) dipindahkan ke sini; drawer tidak lagi menjadi
-  navigasi utama.
+- Drawer lama sudah dihapus; Settings, Saved videos, dan About dibuka dari tab You.
 
 ### 4.6 Search
 
@@ -657,14 +649,17 @@ Nilai integer yang sudah ada: `mobile_feed_span` (2 default; 3 di sw600dp), `mob
 
 ## 7. Pemetaan Desain ke Source Code Aktual
 
+Catatan: tabel ini mencampur kode aktual dan target desain; status implementasi terbaru ada di
+[IMPLEMENTATION_STAGE.md](IMPLEMENTATION_STAGE.md).
+
 | Halaman/komponen | Kode yang ada sekarang | Status | Keterangan |
 |---|---|---|---|
-| Root + bottom nav | `MobileBrowseActivity` (`mobile_browse_activity.xml`, hanya FrameLayout), `MobileBrowseFragment` (DrawerLayout + toolbar), `fragment_playback.xml` (`mobile_shorts_nav_bar`) | **Modifikasi + baru** | Buat layout `mobile_bottom_nav.xml` + `MobileBottomNav` (view/controller); jadikan root tab host di `MobileBrowseActivity` (ViewPager2/FragmentContainerView atau hide/show fragment) |
-| Top app bar | Toolbar 56dp di `mobile_browse_fragment.xml` (`btn_menu`, `toolbar_title`, `btn_search`, `btn_account`) | **Modifikasi** | Ganti dengan `mobile_top_app_bar.xml` (logo, cast, notifications, search, avatar) |
+| Root + bottom nav | `MobileBrowseActivity` (`mobile_browse_activity.xml`), `MobileBrowseFragment`, `YouTabFragment`, `fragment_playback.xml` (`mobile_shorts_nav_bar`) | **Selesai** | Bottom nav dan top app bar ada di `MobileBrowseActivity`; tab memakai hide/show fragment; bottom nav pemutar hanya tampil di Shorts |
+| Top app bar | Top app bar 56dp di `mobile_browse_activity.xml` (`yn_top_bar`) | **Selesai** | Logo/title/back, cast, notifications, search; avatar akun di ikon You |
 | Home | `MobileBrowseFragment`, `ShelfAdapter` (`mobile_shelf.xml`), `VideoCardAdapter` (`mobile_video_card.xml`), `BrowsePresenter` | **Modifikasi** | Konten dari presenter yang sama (`TYPE_HOME`, `TYPE_MUSIC`, dst.); ganti tampilan kartu, tambah chips, skeleton/empty state |
 | Shorts tab | `MediaGroup.TYPE_SHORTS`, `MobilePlaybackFragment` mode Shorts, `mobile_shorts_action_rail.xml`, `fragment_playback.xml` | **Pertahankan + modifikasi** | Pemutar Shorts di tab Shorts; `mobile_shorts_nav_bar` hanya tampil di Shorts dan memakai ikon/avatar yang sama dengan shell; You membuka tab You shell |
 | Create sheet | dihapus 18 Desember 2026 | **Dihapus** | Tombol Create, sheet, ikon, dan string terkait dihapus dari shell dan pemutar |
-| Subscriptions | `BrowsePresenter` section `TYPE_SUBSCRIPTIONS`, section `TYPE_CHANNELS` di drawer, `MobileBrowseFragment` mode grid | **Modifikasi** | Tab baru memanggil section yang sama; tambah baris avatar channel & empty state login |
+| Subscriptions | `BrowsePresenter` section `TYPE_SUBSCRIPTIONS`, section `TYPE_CHANNELS`, `MobileBrowseFragment` mode grid | **Modifikasi** | Tab baru memanggil section yang sama; tambah baris avatar channel & empty state login |
 | You | `YouTabFragment` (`mobile_you_row.xml`), `AccountSelectionPresenter`, `MobileSettingsActivity`, `MobileOfflineActivity`, `MobileAboutActivity` | **Modifikasi + baru** | Sheet profil Shorts lama sudah dihapus; tab You shell menjadi satu-satunya tujuan menu You |
 | Profile/akun | `MobileSignInFragment`, `AccountSelectionPresenter`, `AccountSettingsPresenter` | **Modifikasi + baru** | Buat `MobileProfileActivity` (atau panel di You) |
 | Search | `MobileSearchActivity`, `MobileSearchFragment`, `mobile_search_fragment.xml`, `MobileSearchActivity` | **Modifikasi** | Tambah chip filter, kartu channel, empty/error state; reuse `MobileAppDialogFragment` untuk filter |

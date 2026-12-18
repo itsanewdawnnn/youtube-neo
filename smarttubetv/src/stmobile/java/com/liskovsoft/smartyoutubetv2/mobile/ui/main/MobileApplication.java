@@ -16,11 +16,9 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SignInView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
-import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
@@ -53,17 +51,7 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.webbrowser.WebBrowserActivity;
  * phases will replace them in turn).
  */
 public class MobileApplication extends MainApplication {
-    /**
-     * Re-applies the notifications-section default whenever the active account changes.
-     *
-     * The sidebar is per-account state ({@code AppPrefs.getSidebarData} is profile-keyed), and
-     * SidebarService reloads it on every account switch — so a one-shot enable would only ever
-     * reach the account active at boot. This listener fires after SidebarService has reloaded the
-     * new account's sidebar (plain listeners run after it), re-adding the section for that account.
-     * {@code enableSection} is idempotent, so this never duplicates. Held as a field because
-     * AppPrefs keeps listeners in a WeakHashSet and would otherwise let it be collected.
-     */
-    private final AppPrefs.ProfileChangeListener mEnableNotificationsSection = () -> {
+    private final AppPrefs.ProfileChangeListener mProfileChangeListener = () -> {
         // Account switched: forget the previous account's seen uploads so the new account
         // seeds fresh (no cross-account false alerts) and re-evaluate the poll schedule.
         MobileNotificationPrefs.clearSeenIds(this);
@@ -163,7 +151,7 @@ public class MobileApplication extends MainApplication {
 
         // Notifications remain reachable via the top-bar bell and the You tab row; the section is
         // not surfaced as a chip on Home to match YouTube's Home layout.
-        AppPrefs.instance(this).addListener(mEnableNotificationsSection);
+        AppPrefs.instance(this).addListener(mProfileChangeListener);
 
         // Start (or, if the toggle is off, ensure-cancelled) the upload-notifications poll.
         // schedule() self-gates on MobileNotificationPrefs.isEnabled(); the worker no-ops when
@@ -228,6 +216,14 @@ public class MobileApplication extends MainApplication {
      * (the button is added by the TV {@code VideoPlayerGlue}) is untouched, keeping the fork
      * upstream-mergeable.
      */
+    private void hideScreenDimmingButtonOnce() {
+        SharedPreferences prefs = getSharedPreferences("mobile_player_prefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("screen_dimming_hidden", false)) {
+            PlayerTweaksData.instance(this).setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING);
+            prefs.edit().putBoolean("screen_dimming_hidden", true).apply();
+        }
+    }
+
     /**
      * Show the status and navigation bars on phone content screens, like the YouTube app
      * (it hides them only in the fullscreen player). Upstream's TV default hides them
@@ -239,14 +235,6 @@ public class MobileApplication extends MainApplication {
         if (!prefs.getBoolean("system_bars_defaulted", false)) {
             GeneralData.instance(this).setFullscreenModeEnabled(false);
             prefs.edit().putBoolean("system_bars_defaulted", true).apply();
-        }
-    }
-
-    private void hideScreenDimmingButtonOnce() {
-        SharedPreferences prefs = getSharedPreferences("mobile_player_prefs", MODE_PRIVATE);
-        if (!prefs.getBoolean("screen_dimming_hidden", false)) {
-            PlayerTweaksData.instance(this).setPlayerButtonDisabled(PlayerTweaksData.PLAYER_BUTTON_SCREEN_DIMMING);
-            prefs.edit().putBoolean("screen_dimming_hidden", true).apply();
         }
     }
 

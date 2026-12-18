@@ -177,7 +177,7 @@
                     android:textSize="14sp"
                     style="?attr/playbackControlsTimeStyle" />
 
-                <RelativeLayout android:id="@+id/current_time_wrapper"
+                <RelativeLayout
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layoutDirection="ltr"

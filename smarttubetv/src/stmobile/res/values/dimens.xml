@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Phone (stmobile) default dimens. The navigation drawer width was hardcoded
-    as 280dp in mobile_browse_fragment.xml; extracted here so values-sw600dp
-    can widen it on tablets.
--->
 <resources>
-    <dimen name="mobile_section_row_height">52dp</dimen>
-    <dimen name="mobile_drawer_width">280dp</dimen>
-
     <!--
         Phone override: the TV default frames captions with 150sp of horizontal padding on
         each side, which collapses the caption box to near-zero width on a ~360dp phone and

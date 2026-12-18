@@ -17,11 +17,6 @@
 
     <!-- YouTube Neo design tokens (see docs/UI_UX_DESIGN.md §2.1). -->
     <color name="yn_accent">@color/brand_accent</color>
-    <color name="yn_on_accent">@color/brand_accent_on</color>
-    <color name="yn_background">@color/brand_primary</color>
-    <color name="yn_surface">@color/mobile_surface</color>
-    <color name="yn_text_primary">@color/brand_on_primary</color>
-    <color name="yn_text_secondary">#FF606060</color>
     <color name="yn_chip_selected">#FF0F0F0F</color>
     <color name="yn_chip_selected_text">#FFFFFFFF</color>
     <color name="yn_nav_selected">#FF0F0F0F</color>
@@ -32,11 +27,9 @@
     <color name="mobile_background">@color/brand_primary</color>
     <color name="mobile_surface">#FFF9F9F9</color>
     <color name="mobile_primary">@color/brand_primary</color>
-    <color name="mobile_primary_dark">@color/brand_primary_dark</color>
     <color name="mobile_accent">@color/brand_accent</color>
     <color name="mobile_text_primary">@color/brand_on_primary</color>
     <color name="mobile_text_secondary">#FF555555</color>
-    <color name="mobile_drawer_selected">#1F000000</color>
 
     <color name="mobile_divider">#1F000000</color>
     <color name="mobile_thumbnail_placeholder">#FFE0E0E0</color>

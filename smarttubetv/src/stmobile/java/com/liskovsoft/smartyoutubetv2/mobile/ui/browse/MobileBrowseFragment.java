@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -526,15 +525,6 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
             }
         }
     };
-
-    private void showEmptyMessage(String message) {
-        if (mEmptyContainer == null) {
-            return;
-        }
-        mEmptyMessage.setText(message);
-        mEmptyButton.setVisibility(View.GONE);
-        mEmptyContainer.setVisibility(View.VISIBLE);
-    }
 
     private void hideEmptyMessage() {
         if (mEmptyContainer != null) {
