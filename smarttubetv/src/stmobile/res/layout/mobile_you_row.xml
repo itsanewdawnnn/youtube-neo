@@ -123,7 +123,7 @@
         <LinearLayout
             android:id="@+id/yn_row_subscriptions"
             style="@style/YnMenuRow">
-            <ImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_shorts_nav_subs" />
+            <ImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_shorts_nav_subs_outline" />
             <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_tab_subscriptions" />
             <ImageView style="@style/YnMenuRowChevron" />
         </LinearLayout>
@@ -131,7 +131,7 @@
         <LinearLayout
             android:id="@+id/yn_row_settings"
             style="@style/YnMenuRow">
-            <ImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_modern_settings" />
+            <ImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_yn_settings_outline" />
             <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_settings" />
             <ImageView style="@style/YnMenuRowChevron" />
         </LinearLayout>

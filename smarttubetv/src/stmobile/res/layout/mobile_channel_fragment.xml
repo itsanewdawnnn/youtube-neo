@@ -18,15 +18,16 @@
         android:gravity="center_vertical"
         android:background="@color/mobile_primary">
 
-        <TextView
+        <ImageView
             android:id="@+id/btn_back"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:gravity="center"
-            android:text="←"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="24sp"
-            android:background="?android:attr/selectableItemBackground" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_back"
+            android:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_back"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
 
         <TextView
             android:id="@+id/channel_title"
@@ -36,7 +37,7 @@
             android:singleLine="true"
             android:ellipsize="end"
             android:textColor="@color/mobile_text_primary"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
 
         <!-- In-channel search (upstream ChannelPresenter.onSearchSubmit). Opens the search row. -->
         <ImageView
@@ -45,7 +46,7 @@
             android:layout_height="44dp"
             android:padding="11dp"
             android:scaleType="fitCenter"
-            android:src="@android:drawable/ic_menu_search"
+            android:src="@drawable/ic_yn_search"
             android:tint="@color/mobile_text_primary"
             android:contentDescription="@string/mobile_channel_search_hint"
             android:background="@drawable/bg_borderless_feedback" />
@@ -75,7 +76,7 @@
             android:layout_marginEnd="8dp"
             android:padding="8dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/settings_notifications"
+            android:src="@drawable/ic_yn_bell"
             app:tint="@color/mobile_text_primary"
             android:background="@drawable/bg_borderless_feedback"
             android:contentDescription="@string/notification_bell"
@@ -108,14 +109,13 @@
             android:inputType="text"
             android:importantForAutofill="no" />
 
-        <TextView
+        <ImageView
             android:id="@+id/btn_channel_search_close"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:gravity="center"
-            android:text="✕"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="18sp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_close"
+            android:tint="@color/mobile_text_primary"
             android:contentDescription="@string/mobile_channel_search_close"
             android:background="@drawable/bg_borderless_feedback" />
     </LinearLayout>

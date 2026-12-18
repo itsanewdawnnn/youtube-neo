@@ -196,11 +196,15 @@ Resolved this release:
 - **Shorts oversized on tablets** — fixed in `v0.6.0-beta.1` ([#30]). The Shorts area was always
   full-width 9:16, taller than a 4:3 tablet screen; on screens wider than 10:16 it is now sized
   from the available height and centred with side bars.
-- **Save to playlist from the portrait nav bar** — the "Playlists" tab in the portrait bottom nav
-  bar opens a bottom-sheet checklist that adds/removes the current video to/from the user's
-  playlists (same behaviour as the landscape player's playlist button). The panel slides up above
-  the nav bar, is capped to the area below the video so it never overlaps it, and scrolls
-  internally when the list is long. **VERIFIED-ON-DEVICE.**
+- **Shorts bottom navigation** — the in-player bottom nav is shown only in Shorts and uses the
+  same icons, labels, divider, and account avatar as the shell. Tapping You opens the shell You
+  tab instead of the old custom profile sheet. Regular portrait videos no longer show a bottom
+  nav, matching YouTube. **VERIFIED-ON-DEVICE.**
+- **Home feed still uses horizontal shelves** — `BrowsePresenter` returns Home as rows, so the
+  phone Home currently renders titled shelves with "View all" instead of YouTube's single-column
+  vertical feed. Tracked as a remaining UI gap.
+- **Bottom navigation has 4 items** — Home, Shorts, Subscriptions, You. The Create button remains
+  removed by owner decision (18 December 2026) because the engine has no upload API.
 - **Pop-up mode now shows the video** — fixed ([#33], verified on device). Two causes: (1) a stale
   channel entry on the `ViewManager` stack (same root as [#24], fixed above) made the pop-up's
   parent resolve to the channel; and (2) a pre-existing PIP race — on pop-up entry the player

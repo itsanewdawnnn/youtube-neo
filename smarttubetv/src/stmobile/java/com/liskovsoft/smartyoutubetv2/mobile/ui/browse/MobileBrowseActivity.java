@@ -64,14 +64,10 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /** One-shot navigation request from the player's bottom nav; consumed in onResume. */
     private static final class PendingNav {
-        final int tab; // -1 = no tab change
-        final int subpageId; // -1 = no subpage
-        final String subpageTitle;
+        final int tab;
 
-        PendingNav(int tab, int subpageId, String subpageTitle) {
+        PendingNav(int tab) {
             this.tab = tab;
-            this.subpageId = subpageId;
-            this.subpageTitle = subpageTitle;
         }
     }
 
@@ -117,12 +113,7 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /** Called by the player's bottom nav before it closes: select a shell tab on resume. */
     public static void requestTab(int tab) {
-        sPendingNav = new PendingNav(tab, -1, null);
-    }
-
-    /** Called by the player's You sheet before it closes: open a subpage under You. */
-    public static void requestSubpage(int sectionId, String title) {
-        sPendingNav = new PendingNav(TAB_YOU, sectionId, title);
+        sPendingNav = new PendingNav(tab);
     }
 
     @Override
@@ -334,16 +325,29 @@ public class MobileBrowseActivity extends MobileActivity {
             TextView label = findViewById(mTabLabelIds[i]);
             int color = active ? selected : unselected;
             if (icon != null) {
-                // The You icon becomes the account avatar when signed in; do not tint a photo.
-                if (i == 4 && mYouIconIsAvatar) {
+                if (i == 3 && mYouIconIsAvatar) {
                     icon.clearColorFilter();
                 } else {
+                    icon.setImageResource(navIcon(i, active));
                     icon.setColorFilter(color);
                 }
             }
             if (label != null) {
                 label.setTextColor(color);
             }
+        }
+    }
+
+    private static int navIcon(int index, boolean active) {
+        switch (index) {
+            case 0:
+                return active ? R.drawable.ic_shorts_nav_home : R.drawable.ic_shorts_nav_home_outline;
+            case 2:
+                return active ? R.drawable.ic_shorts_nav_subs : R.drawable.ic_shorts_nav_subs_outline;
+            case 3:
+                return active ? R.drawable.ic_shorts_nav_you : R.drawable.ic_shorts_nav_you_outline;
+            default:
+                return R.drawable.ic_yn_shorts;
         }
     }
 
@@ -369,7 +373,7 @@ public class MobileBrowseActivity extends MobileActivity {
             mYouIconIsAvatar = false;
             Glide.with(this).clear(you);
             you.clearColorFilter();
-            you.setImageResource(R.drawable.ic_shorts_nav_you);
+            you.setImageResource(navIcon(3, mNavSelectedIndex == TAB_YOU));
         }
         updateNavSelection(mNavSelectedIndex);
     }
@@ -493,11 +497,8 @@ public class MobileBrowseActivity extends MobileActivity {
         }
         sPendingNav = null;
         // Re-selecting Shorts must navigate again so the full-screen feed reopens.
-        if (nav.tab != -1 && (nav.tab != mCurrentTab || nav.tab == TAB_SHORTS)) {
+        if (nav.tab != mCurrentTab || nav.tab == TAB_SHORTS) {
             applyTab(nav.tab, true);
-        }
-        if (nav.subpageId != -1 && nav.subpageTitle != null) {
-            openSectionSubpage(nav.subpageId, nav.subpageTitle);
         }
     }
 

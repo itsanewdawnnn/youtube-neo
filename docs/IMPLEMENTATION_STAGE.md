@@ -345,3 +345,52 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
   tersedia tidak diuji pada video uji; perilaku Zoom to fill screen di landscape dan pemilihan
   Higher picture quality/Data saver tidak diverifikasi frame-by-frame (hanya UI, format yang
   dipilih, dan nilai tersimpan).
+
+### 8.7 Audit penyelarasan UI dengan YouTube Android (18 Desember 2026)
+
+- **Ikon launcher:** `ic_launcher_foreground.xml` memakai geometri ikon play resmi YouTube
+  (viewBox 28,57 x 20, merah `#FF0033`, segitiga putih) yang diskalakan ke kanvas adaptive 108dp;
+  seluruh `mipmap-*/ic_launcher.png` dan `ic_launcher_round.png` (mdpi-xxxhdpi) dibuat ulang dari
+  ikon Google Play resmi, termasuk versi bulat bermasker lingkaran.
+- **Logo header:** `ic_brand_logo.xml` diganti dari kotak merah buatan tangan menjadi ikon play
+  resmi YouTube (rasio 28,57:20); ukuran header 26 x 18,2dp, margin kiri 16dp, jarak ke teks 6dp.
+  Teks "YouTube Neo" tetap dipertahankan.
+- **Konsistensi You di Shorts:** tap You pada bottom nav Shorts kini memanggil
+  `MobileBrowseActivity.requestTab(TAB_YOU)` dan membuka tab You shell, sama seperti Home dan
+  Subscriptions. Sheet profil kustom Shorts (`mobile_shorts_profile_sheet`, scrim, baris emoji)
+  dihapus.
+- **Bottom nav:** ikon Home/Subscriptions/You memakai outline saat tidak aktif dan filled saat
+  aktif di shell maupun Shorts; label dan ikon mengikuti token warna tema; avatar akun dimuat juga
+  di nav Shorts; latar nav Shorts memakai `bg_shorts_nav` (latar + divider yang sama dengan shell).
+- **Player video biasa:** bottom nav dalam pemutar hanya tampil di Shorts; video biasa portrait
+  tidak lagi menampilkan bottom nav, sesuai YouTube.
+- **Ikon aksi Shorts:** like/dislike/komentar diganti ke gaya outline (dislike dicerminkan dari
+  like); ikon channel tetap memakai avatar channel saat metadata tersedia.
+- **Tombol back/clear:** layar Settings dan Channel memakai ikon panah `ic_yn_back` (bukan teks
+  "←"); tombol clear search Settings/Channel memakai `ic_yn_close`; ikon search/bell Channel
+  memakai `ic_yn_search`/`ic_yn_bell`; judul toolbar Settings/Channel 20sp.
+- **Ikon You:** baris Subscriptions dan Settings memakai ikon outline
+  (`ic_shorts_nav_subs_outline`, `ic_yn_settings_outline`).
+- **Dead code dihapus:** sheet "Save to playlist" Shorts yang tidak pernah dipanggil
+  (`openShortsPlaylistSheet`, `populateShortsPlaylistRows`, `capShortsPlaylistScrollHeight`,
+  field/aksi terkait, layout baris playlist Shorts), `requestSubpage` dan field subpage
+  pada `PendingNav`, tiga drawable tak terpakai (saved, hamburger, shorts nav), serta string
+  tak terpakai `mobile_nav_you`, `mobile_account_default`, `mobile_my_channel`,
+  `mobile_no_playlists`.
+- **Bukti emulator (Small_Phone, API 28, x86):** ikon launcher tampil di app drawer; header Home
+  menampilkan ikon play resmi + "YouTube Neo"; bottom nav Home/You memakai ikon outline/filled;
+  Shorts menampilkan action rail outline dan nav dengan latar/divider shell; tap You di Shorts
+  membuka halaman You; video biasa portrait tidak menampilkan bottom nav; Settings dan Channel
+  menampilkan ikon back panah; tidak ada `FATAL EXCEPTION` di logcat.
+- **Keterbatasan yang belum diverifikasi:** akun login (avatar di nav Shorts) belum diuji karena
+  emulator dalam keadaan signed out; tampilan light theme belum diuji ulang; Home masih berupa
+  shelf horizontal (belum feed vertikal penuh); Create tetap dihapus atas keputusan pemilik.
+- **File disentuh:** `MobileBrowseActivity.java`, `MobilePlaybackFragment.java`,
+  `res/layout/mobile_browse_activity.xml`, `fragment_playback.xml`, `mobile_channel_fragment.xml`,
+  `mobile_settings_activity.xml`, `mobile_you_row.xml`, `res/drawable/ic_brand_logo.xml`,
+  `ic_launcher_foreground.xml`, `ic_shorts_like.xml`, `ic_shorts_dislike.xml`,
+  `ic_shorts_comments.xml`, `ic_shorts_nav_home_outline.xml` (baru),
+  `ic_shorts_nav_subs_outline.xml` (baru), `ic_shorts_nav_you_outline.xml` (baru),
+  `ic_yn_settings_outline.xml` (baru), `bg_shorts_nav.xml` (baru), `mipmap-*/ic_launcher*.png`,
+  `res/values/strings.xml`, `docs/UI_UX_DESIGN.md`, `docs/KNOWN_ISSUES.md`,
+  `docs/IMPLEMENTATION_STAGE.md`.

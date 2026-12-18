@@ -84,12 +84,12 @@ jangan memakai teks lebih kecil dari 11sp; teks ikut skala ukuran font sistem.
 ### 2.4 Ikonografi
 
 - Gaya: Material-style outline, 24dp, tint `yn_text_primary`; item aktif bottom nav memakai bentuk filled/berat.
-- Aset yang **sudah ada** dan dapat dipakai ulang: `ic_shorts_nav_home`, `ic_shorts_nav_shorts`,
-  `ic_shorts_nav_subs`, `ic_shorts_nav_you`, `ic_shorts_nav_playlists`, `ic_menu_hamburger`,
+- Aset yang **sudah ada** dan dapat dipakai ulang: `ic_shorts_nav_home(_outline)`, `ic_shorts_nav_shorts`,
+  `ic_shorts_nav_subs(_outline)`, `ic_shorts_nav_you(_outline)`, `ic_shorts_nav_playlists`,
   `ic_modern_cc`, `ic_modern_settings`, `ic_modern_more`, `ic_modern_share`, `ic_modern_save`,
   `ic_modern_fullscreen(_exit)`, `ic_modern_collapse`, `ic_player_skip_previous/next`,
   `ic_shorts_like/dislike/comments/channel/heart/pause/play/back`, `ic_cast`, `ic_mini_*`,
-  `ic_drawer_saved/about`.
+  `ic_drawer_about`, `ic_yn_settings_outline`.
 - Ikon **baru yang perlu dibuat** (vector drawable XML):
   - `ic_nav_home`, `ic_nav_shorts`, `ic_nav_create` (plus dalam pill), `ic_nav_subs`, `ic_nav_you`
     (versi state aktif/nonaktif; dapat diturunkan dari `ic_shorts_nav_*`).
@@ -98,14 +98,15 @@ jangan memakai teks lebih kecil dari 11sp; teks ikut skala ukuran font sistem.
   - `ic_action_like`, `ic_action_dislike`, `ic_action_share`, `ic_action_save`, `ic_action_download`,
     `ic_action_queue`, `ic_action_report`.
   - `ic_tab_videos`, `ic_tab_shorts`, `ic_tab_live`, `ic_tab_playlists` (opsional untuk tab channel).
-  - Ikon launcher baru YouTube Neo (mengganti ikon SmarterTube) — keputusan merek masih terbuka (E-11).
+  - Ikon launcher YouTube Neo memakai ikon play resmi YouTube (latar putih, bentuk play merah `#FF0033`, segitiga putih) untuk adaptive foreground dan seluruh mipmap legacy/round.
+  - Logo header Home memakai ikon play resmi YouTube (rasio 28,57:20) di kiri teks "YouTube Neo".
 
 ### 2.5 Komponen UI Utama
 
 | Komponen | Deskripsi | Perilaku |
 |---|---|---|
 | `YnBottomNav` | 4 item: Home, Shorts, Subscriptions, You (avatar), sama lebar. | Tap item → pindah tab, reselect → scroll ke atas/muat ulang terlihat; state aktif diberi warna teks penuh + ikon filled |
-| `YnTopAppBar` | Kiri: logo YouTube Neo (Home) atau back arrow; kanan: cast, notifikasi (badge), search; avatar di You. | Tap logo → Home; search → layar Search; bell → Notifications; ikon minimal 48dp |
+| `YnTopAppBar` | Kiri: ikon play resmi YouTube + teks "YouTube Neo" (Home) atau back arrow; kanan: cast, notifikasi (badge), search; avatar di You. | Tap logo → Home; search → layar Search; bell → Notifications; ikon minimal 48dp |
 | `YnVideoCard` | Thumbnail 16:9 radius 12dp, badge durasi, progress bar merah, avatar channel 36dp, judul 16sp (2 baris), channel + metadata 12–14sp, menu 3 titik. | Tap → player; tap avatar/nama channel → Channel; long-press → menu konteks (simpan, antre, playlist, dll.); menu → opsi video |
 | `YnShortsCard` | Kartu vertikal 9:16 dengan judul/views. | Tap → Shorts player pada item itu |
 | `YnShelf` | Header judul 16sp + "View all", daftar horizontal kartu 66% lebar. | Scroll horizontal; "View all" → daftar vertikal |
@@ -216,6 +217,7 @@ Notasi: `[ikon]` = ikon 24dp, `[Avatar]` = bulat, `▼` = dapat di-scroll.
 - Tarik-ke-bawah untuk refresh (SwipeRefreshLayout sudah ada).
 - State: memuat → skeleton; kosong → `YnEmptyState`; offline → pesan + "Coba lagi".
 - Kartu dapat diganti tampilan grid 1 kolom penuh di ponsel (desain YouTube) dan 2 kolom di landscape.
+- **Celah yang diketahui:** Home saat ini masih dirender sebagai shelf horizontal dari `BrowsePresenter`; feed vertikal penuh ala YouTube adalah target berikutnya.
 
 ### 4.2 Shorts
 
@@ -237,12 +239,14 @@ Notasi: `[ikon]` = ikon 24dp, `[Avatar]` = bulat, `▼` = dapat di-scroll.
 │ ♪ Suara asli - channel               │
 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  seek bar tipis
 ├──────────────────────────────────────┤
-│ [Home]   [Shorts]   [Subs]   [You]   │  BottomNav (latar gradasi gelap)
+│ [Home]   [Shorts]   [Subs]   [You]   │  BottomNav (latar & divider sama dengan shell)
 └──────────────────────────────────────┘
 ```
 
 - Swipe atas/bawah pindah Short; tap video = pause/play; double-tap = like; drag seek bar.
 - Shorts tab memakai `TYPE_SHORTS` dan `MobilePlaybackFragment` mode Shorts yang sudah ada.
+- Bottom nav di dalam Shorts memakai ikon/label/avatar yang sama dengan shell; tap You membuka tab You di shell (bukan sheet profil terpisah).
+- Player video biasa di portrait tidak menampilkan bottom nav, sama seperti YouTube; Back kembali ke layar sebelumnya.
 - Player Shorts portrait; di tablet/landscape video difit dengan side bar.
 
 ### 4.3 Create (dihapus 18 Desember 2026)
@@ -268,7 +272,7 @@ Subscriptions, You.
 │     Channel · 12K views · 1 hour ago │
 │  ...                                 │
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │
+│  [Home]  [Shorts]  [Subs]  [You] │
 └──────────────────────────────────────┘
 ```
 
@@ -298,7 +302,7 @@ Subscriptions, You.
 │  Help & About                       [>] │  → MobileAboutActivity
 │  Sign out / Switch account             │
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │
+│  [Home]  [Shorts]  [Subs]  [You] │
 └──────────────────────────────────────┘
 ```
 
@@ -359,7 +363,7 @@ Subscriptions, You.
 │ [thumb] Judul video ...      [5:46]  │
 │ [thumb] Judul video ...      [6:29]  │
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │
+│  [Home]  [Shorts]  [Subs]  [You] │
 └──────────────────────────────────────┘
 ```
 
@@ -448,7 +452,7 @@ Subscriptions, You.
 │ └───────────┘ └───────────┘          │
 │ Judul ...      Judul ...             │
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │
+│  [Home]  [Shorts]  [Subs]  [You] │
 └──────────────────────────────────────┘
 ```
 
@@ -658,10 +662,10 @@ Nilai integer yang sudah ada: `mobile_feed_span` (2 default; 3 di sw600dp), `mob
 | Root + bottom nav | `MobileBrowseActivity` (`mobile_browse_activity.xml`, hanya FrameLayout), `MobileBrowseFragment` (DrawerLayout + toolbar), `fragment_playback.xml` (`mobile_shorts_nav_bar`) | **Modifikasi + baru** | Buat layout `mobile_bottom_nav.xml` + `MobileBottomNav` (view/controller); jadikan root tab host di `MobileBrowseActivity` (ViewPager2/FragmentContainerView atau hide/show fragment) |
 | Top app bar | Toolbar 56dp di `mobile_browse_fragment.xml` (`btn_menu`, `toolbar_title`, `btn_search`, `btn_account`) | **Modifikasi** | Ganti dengan `mobile_top_app_bar.xml` (logo, cast, notifications, search, avatar) |
 | Home | `MobileBrowseFragment`, `ShelfAdapter` (`mobile_shelf.xml`), `VideoCardAdapter` (`mobile_video_card.xml`), `BrowsePresenter` | **Modifikasi** | Konten dari presenter yang sama (`TYPE_HOME`, `TYPE_MUSIC`, dst.); ganti tampilan kartu, tambah chips, skeleton/empty state |
-| Shorts tab | `MediaGroup.TYPE_SHORTS`, `MobilePlaybackFragment` mode Shorts, `mobile_shorts_action_rail.xml`, `fragment_playback.xml` | **Pertahankan + modifikasi** | Pindahkan pemutar Shorts ke tab Shorts; bottom nav global menggantikan `mobile_shorts_nav_bar` internal |
+| Shorts tab | `MediaGroup.TYPE_SHORTS`, `MobilePlaybackFragment` mode Shorts, `mobile_shorts_action_rail.xml`, `fragment_playback.xml` | **Pertahankan + modifikasi** | Pemutar Shorts di tab Shorts; `mobile_shorts_nav_bar` hanya tampil di Shorts dan memakai ikon/avatar yang sama dengan shell; You membuka tab You shell |
 | Create sheet | dihapus 18 Desember 2026 | **Dihapus** | Tombol Create, sheet, ikon, dan string terkait dihapus dari shell dan pemutar |
 | Subscriptions | `BrowsePresenter` section `TYPE_SUBSCRIPTIONS`, section `TYPE_CHANNELS` di drawer, `MobileBrowseFragment` mode grid | **Modifikasi** | Tab baru memanggil section yang sama; tambah baris avatar channel & empty state login |
-| You | drawer footer (`drawer_settings`, `drawer_saved`, `drawer_about`), `mobile_shorts_profile_sheet`, `AccountSelectionPresenter`, `MobileSettingsActivity`, `MobileOfflineActivity`, `MobileAboutActivity` | **Modifikasi + baru** | Buat `YouTabFragment` + `mobile_you_fragment.xml`; tautan ke layar yang sudah ada |
+| You | `YouTabFragment` (`mobile_you_row.xml`), `AccountSelectionPresenter`, `MobileSettingsActivity`, `MobileOfflineActivity`, `MobileAboutActivity` | **Modifikasi + baru** | Sheet profil Shorts lama sudah dihapus; tab You shell menjadi satu-satunya tujuan menu You |
 | Profile/akun | `MobileSignInFragment`, `AccountSelectionPresenter`, `AccountSettingsPresenter` | **Modifikasi + baru** | Buat `MobileProfileActivity` (atau panel di You) |
 | Search | `MobileSearchActivity`, `MobileSearchFragment`, `mobile_search_fragment.xml`, `MobileSearchActivity` | **Modifikasi** | Tambah chip filter, kartu channel, empty/error state; reuse `MobileAppDialogFragment` untuk filter |
 | Channel | `MobileChannelActivity`, `MobileChannelFragment` (`mobile_channel_fragment.xml`), `ChannelTabsAdapter`, `mobile_channel_tab_page.xml`, `VideoCardAdapter` | **Modifikasi** | Tambah header/banner, tab Home, indikator tab merah, grid responsif |

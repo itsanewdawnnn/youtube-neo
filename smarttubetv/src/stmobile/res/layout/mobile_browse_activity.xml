@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     YouTube Neo root shell: top app bar + tab content + bottom navigation
-    (Home, Shorts, Create, Subscriptions, You). Matches the YouTube phone layout:
+    (Home, Shorts, Subscriptions, You). Matches the YouTube phone layout:
     brand left; cast, notifications and search on the right.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -37,9 +37,10 @@
 
         <ImageView
             android:id="@+id/yn_topbar_brand"
-            android:layout_width="35dp"
-            android:layout_height="18dp"
+            android:layout_width="26dp"
+            android:layout_height="18.2dp"
             android:layout_marginStart="16dp"
+            android:layout_marginEnd="6dp"
             android:src="@drawable/ic_brand_logo"
             android:contentDescription="@null" />
 
@@ -48,7 +49,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
             android:layout_marginEnd="8dp"
             android:singleLine="true"
             android:ellipsize="end"
@@ -129,7 +130,7 @@
                 android:id="@+id/yn_tab_home_icon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_shorts_nav_home"
+                android:src="@drawable/ic_shorts_nav_home_outline"
                 android:contentDescription="@null" />
             <TextView
                 android:id="@+id/yn_tab_home_label"
@@ -179,7 +180,7 @@
                 android:id="@+id/yn_tab_subs_icon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_shorts_nav_subs"
+                android:src="@drawable/ic_shorts_nav_subs_outline"
                 android:contentDescription="@null" />
             <TextView
                 android:id="@+id/yn_tab_subs_label"
@@ -204,7 +205,7 @@
                 android:id="@+id/yn_tab_you_icon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_shorts_nav_you"
+                android:src="@drawable/ic_shorts_nav_you_outline"
                 android:contentDescription="@null" />
             <TextView
                 android:id="@+id/yn_tab_you_label"
