@@ -174,6 +174,12 @@ public class VideoLoaderController extends BasePlayerController {
             return;
         }
 
+        if (getPlayerData().getSleepTimerHours() < 0) {
+            getPlayerData().setSleepTimerHours(0);
+            stopPlayback();
+            return;
+        }
+
         // Stop the playback if the user is browsing options or reading comments
         int playbackMode = getPlaybackMode();
         if (getAppDialogPresenter().isDialogShown() && !getAppDialogPresenter().isOverlay() && playbackMode != PlayerConstants.PLAYBACK_MODE_ONE) {

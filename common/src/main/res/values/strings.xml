@@ -763,4 +763,21 @@
         <item quantity="one">%s second</item>
         <item quantity="other">%s seconds</item>
     </plurals>
+    <string name="simple_playback_autoplay">Autoplay next video</string>
+    <string name="simple_playback_zoom_fill">Zoom to fill screen</string>
+    <string name="simple_playback_double_tap">Double-tap to seek</string>
+    <string name="simple_playback_seek_seconds">%1$d seconds</string>
+    <string name="simple_playback_quality">Quality</string>
+    <string name="simple_playback_quality_auto">Auto (recommended)</string>
+    <string name="simple_playback_quality_auto_short">Auto</string>
+    <string name="simple_playback_quality_higher">Higher picture quality</string>
+    <string name="simple_playback_quality_data_saver">Data saver</string>
+    <string name="simple_playback_quality_advanced">Advanced</string>
+    <string name="simple_playback_sleep_off">Off</string>
+    <string name="simple_playback_sleep_end_video">End of video</string>
+    <string name="simple_playback_sleep_min">%1$d min</string>
+    <string name="simple_playback_speed_normal">Normal</string>
+    <string name="simple_playback_speed_value">%1$sx</string>
+    <string name="simple_playback_captions_off">Off</string>
+    <string name="simple_playback_captions_on">On</string>
 </resources>

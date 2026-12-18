@@ -9,6 +9,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.AppDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimplePlaybackSettings;
 
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -45,6 +46,11 @@ public class HQDialogController extends BasePlayerController {
     }
 
     private void onHighQualityClicked() {
+        if (sSimplified) {
+            SimplePlaybackSettings.showPlaybackSettingsDialog(getContext());
+            return;
+        }
+
         fitVideoIntoDialog();
 
         addQualityCategories();

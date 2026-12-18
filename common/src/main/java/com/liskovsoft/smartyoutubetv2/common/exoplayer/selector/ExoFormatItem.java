@@ -434,4 +434,8 @@ public class ExoFormatItem implements FormatItem {
     public MediaTrack getTrack() {
         return mTrack;
     }
+
+    public String getCodecs() {
+        return mCodecs;
+    }
 }

@@ -248,12 +248,13 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
 ### 8.2 Pengaturan pemutar untuk pengguna awam
 
 - `HQDialogController.sSimplified` (statis, di-set `true` di `MobileApplication.onCreate`):
-  menyembunyikan kategori teknis (zoom, network engine, buffer, audio delay, pitch) dari Playback
-  Settings; kategori yang tampil di ponsel: Video formats, Audio formats, Audio language,
-  Video presets, Sleep timer. Kategori Auto Frame Rate tidak ditambahkan saat mode sederhana
-  (`AutoFrameRateController.addUiOptions`).
-- Sheet gerigi (`ModernPlayerChrome.openActionsSheet`) disusun ulang: Subtitles, Play videos
-  continuously, Video speed, Playback settings, More, Save offline, Play on TV, App settings.
+  di ponsel, aksi Playback settings kini membuka dialog sederhana
+  `SimplePlaybackSettings.showPlaybackSettingsDialog` (lihat 8.6); kategori teknis lama (Video
+  formats, Audio formats, Audio language, Video presets, buffer, zoom, network engine, audio
+  delay, pitch) tidak lagi ditampilkan di ponsel. Kategori Auto Frame Rate tidak ditambahkan
+  saat mode sederhana (`AutoFrameRateController.addUiOptions`).
+- Sheet gerigi (`ModernPlayerChrome.openActionsSheet`) disusun ulang menjadi Quality, Playback
+  speed, Captions, Sleep timer, More (lihat 8.6).
 - Label `playback_settings` di-override menjadi "Playback settings".
 
 ### 8.3 Tombol, ikon, navigasi, splash
@@ -289,3 +290,58 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
 - Kontrol lock screen dan perangkat fisik belum diuji terpisah pada batch ini.
 - Tombol Like/Dislike pada akun belum login memunculkan toast/permintaan sign-in; perubahan state
   like terverifikasi dari sisi UI/kode, bukan pada akun yang login.
+
+### 8.6 Penyempurnaan menu pemutar ala YouTube (18 Desember 2026, lanjutan)
+
+- **Player settings (gerigi):** baris Quality, Playback speed, Captions, Sleep timer, More; tiap
+  baris menampilkan nilai saat ini (Auto/480p, Normal/1.25x, Off/English, Off/30 min/End of video).
+  More berisi Playback settings, Audio track (hanya bila ada >1 bahasa), Save offline, Play on TV,
+  App settings. Ikon dan layout baris sheet ditambah kolom nilai.
+- **Quality:** dialog `Quality` berisi Auto (recommended), Higher picture quality, Data saver, dan
+  Advanced. Pemilihan format dilakukan otomatis: Auto memakai format default perangkat; Higher
+  memilih resolusi tertinggi yang didukung; Data saver membatasi ke <=480p dengan codec yang
+  didukung perangkat; Advanced menampilkan daftar resolusi yang tersedia (tanpa label codec).
+  Pilihan disimpan di `PlayerData.mVideoQualityMode` dan format video, lalu diterapkan ke player.
+- **Playback settings:** dialog sederhana berisi Autoplay next video (memetakan
+  `PLAYBACK_MODE_ALL`/`PLAYBACK_MODE_PAUSE`), Zoom to fill screen (`RESIZE_MODE_FIT_BOTH` aktif,
+  `RESIZE_MODE_DEFAULT` nonaktif, langsung diterapkan ke player), dan Double-tap to seek
+  (5/10/15/20/30/60 detik ke `PlayerData.seekIncrementMs`). Dipakai dari More dan menggantikan
+  entri upstream "Player" di Settings.
+- **Sleep timer:** pilihan Off, 10/15/20/30/45 menit, 1 hour, End of video. Nilai dikodekan di
+  `PlayerData.sleepTimerHours` (positif = jam, -1 = akhir video) dengan timestamp perubahan;
+  hitungan dimulai saat dipilih dan tidak di-reset oleh tombol/engine init pada mode ponsel.
+  Saat habis, playback dijeda dan timer kembali Off. End of video menghentikan video di akhir
+  tanpa autoplay lanjut. Mengubah pilihan yang sama memulai ulang hitungan.
+- **Captions:** pada mode ponsel dialog lama (dua folder + style/size/position) diganti satu daftar
+  bahasa plus Off, dengan penanda auto-generated; memilih track langsung menutup dialog. Judul
+  memakai "Captions".
+- **Playback speed:** daftar sederhana 0.25x-2x dengan label Normal/Nx; slider sheet menampilkan
+  judul "Playback speed" satu kali di atas slider.
+- **Bottom sheet:** `MobileAppDialogFragment` kini memakai `MaxHeightRecyclerView` (batas 65%
+  tinggi layar) dan `SHEET_MAX_ROWS=10`, sehingga daftar Sleep timer (8 baris) dan Advanced
+  (6+ baris) tetap berupa bottom sheet dan bisa di-scroll, bukan layar penuh.
+- **Settings:** grup Playback kini berisi Player style, Playback settings, Captions, Swipe
+  gestures, Hold for 2x speed, Mini-player, SponsorBlock, DeArrow. Pencarian Settings mengenali
+  opsi di Playback settings (diuji: "autoplay" menemukan "Autoplay next video / Playback settings").
+- **Bukti emulator (Small_Phone, API 28, x86):** sheet gerigi dan nilainya tampil; Quality ->
+  Advanced menampilkan daftar resolusi bottom sheet; memilih 480p menutup dialog dan nilai Quality
+  menjadi 480p; Sleep timer bisa di-scroll sampai End of video dan nilai gerigi menjadi End of
+  video; Playback speed tampil tanpa judul ganda; Captions menampilkan Off (video uji tanpa track);
+  Playback settings dari More dan dari Settings tampil sama; Double-tap to seek diubah ke 15
+  seconds dan nilai tersimpan; slot Zoom to fill screen dapat diubah; pencarian Settings
+  menemukan Autoplay next video; Back dari Playback settings kembali ke pemutar.
+- **File disentuh:** `common/.../utils/SimplePlaybackSettings.java` (baru),
+  `common/.../prefs/PlayerData.java`, `common/.../exoplayer/selector/ExoFormatItem.java`,
+  `common/.../utils/AppDialogUtil.java`, `common/.../playback/controllers/HQDialogController.java`,
+  `VideoStateController.java`, `VideoLoaderController.java`, `PlayerUIController.java`,
+  `common/src/main/res/values/strings.xml`, `smarttubetv/src/stmobile/.../playback/ModernPlayerChrome.java`,
+  `.../browse/MobileSettingsRows.java`, `MobileSettingsActivity.java`,
+  `.../dialogs/MobileAppDialogAdapter.java`, `MobileAppDialogFragment.java`,
+  `MaxHeightRecyclerView.java` (baru), layout `mobile_modern_sheet_row.xml`,
+  `mobile_app_dialog_fragment.xml`, `res/values/ids.xml`, `strings.xml`,
+  `res/drawable/ic_yn_timer.xml` (baru), `docs/UI_UX_DESIGN.md`, `docs/IMPLEMENTATION_STAGE.md`.
+- **Keterbatasan yang belum diverifikasi runtime:** timer 10-60 menit tidak ditunggu habis;
+  End of video tidak diuji pada video yang benar-benar tamat; Captions dengan track bahasa
+  tersedia tidak diuji pada video uji; perilaku Zoom to fill screen di landscape dan pemilihan
+  Higher picture quality/Data saver tidak diverifikasi frame-by-frame (hanya UI, format yang
+  dipilih, dan nilai tersimpan).

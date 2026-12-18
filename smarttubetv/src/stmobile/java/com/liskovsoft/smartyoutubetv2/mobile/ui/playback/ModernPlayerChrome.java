@@ -32,6 +32,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegme
 import android.text.TextUtils;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
+import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimplePlaybackSettings;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.SubtitleTrack;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -430,66 +432,71 @@ final class ModernPlayerChrome {
 
     private void openActionsSheet() {
         List<Action> actions = new ArrayList<>();
-        // The CC button is an on/off toggle once a track was chosen; its language picker is a long-press,
-        // undiscoverable on a phone. This row (always present, independent of the "Setup player buttons"
-        // list) opens the picker.
-        Action subtitles = new Action(R.id.lb_control_closed_captioning, mActivity.getString(R.string.subtitle_category_title));
-        subtitles.setIcon(mCc.getDrawable());
-        actions.add(subtitles);
-        if (audioTrackChoices().size() > 1) { // dubbed / multi-language audio only
-            actions.add(new Action(R.id.action_mobile_audio_track, mActivity.getString(R.string.mobile_player_audio_track)));
-        }
-        Action playbackSettings = null;
+        Action quality = new Action(R.id.action_mobile_quality, mActivity.getString(R.string.simple_playback_quality));
+        quality.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_yn_tune));
+        actions.add(quality);
+        Action speed = new Action(R.id.action_video_speed, mActivity.getString(R.string.video_speed));
+        speed.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_shorts_play));
+        actions.add(speed);
+        Action captions = new Action(R.id.lb_control_closed_captioning, mActivity.getString(R.string.mobile_player_captions));
+        captions.setIcon(mCc.getDrawable());
+        actions.add(captions);
+        Action sleepTimer = new Action(R.id.action_mobile_sleep_timer, mActivity.getString(R.string.player_sleep_timer));
+        sleepTimer.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_yn_timer));
+        actions.add(sleepTimer);
+        Action moreRow = new Action(R.id.action_mobile_more, mActivity.getString(R.string.mobile_player_more));
+        moreRow.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_more));
+        actions.add(moreRow);
+
         List<Action> more = new ArrayList<>();
-        for (Action action : rowActions()) {
-            if (isOnScreen(action) || action.getId() == R.id.action_afr || isVideoAction(action)) {
-                continue;
-            }
-            if (action.getId() == R.id.lb_control_high_quality) {
-                playbackSettings = action;
-            } else if (isEverydaySetting(action)) {
-                actions.add(action);
-            } else {
-                more.add(action);
-            }
-        }
-        if (playbackSettings == null && findAction(R.id.lb_control_high_quality) == null) {
+        Action playbackSettings = findAction(R.id.lb_control_high_quality);
+        if (playbackSettings == null) {
             playbackSettings = new Action(R.id.lb_control_high_quality,
                     mActivity.getString(R.string.playback_settings));
         }
-        if (playbackSettings != null) {
-            if (playbackSettings.getIcon() == null) {
-                playbackSettings.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_settings));
-            }
-            actions.add(playbackSettings);
+        if (playbackSettings.getIcon() == null) {
+            playbackSettings.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_settings));
         }
-        if (!more.isEmpty()) {
-            Action moreRow = new Action(R.id.action_mobile_more, mActivity.getString(R.string.mobile_player_more));
-            moreRow.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_more));
-            actions.add(moreRow);
-            mMoreActions = more;
+        more.add(playbackSettings);
+        if (audioTrackChoices().size() > 1) {
+            Action audioTrack = new Action(R.id.action_mobile_audio_track, mActivity.getString(R.string.mobile_player_audio_track));
+            audioTrack.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_swipe_volume));
+            more.add(audioTrack);
         }
         if (OfflineSupport.isSupported() && canSaveOffline()) {
             Action saveOffline = new Action(R.id.action_mobile_save_offline, mActivity.getString(R.string.mobile_offline_player_row));
             saveOffline.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_save));
-            actions.add(saveOffline);
+            more.add(saveOffline);
         }
-        // Send this video to a SmartTube TV on the same Wi-Fi; hidden when there is no Wi-Fi/Ethernet.
         CastController cast = CastController.instance(mActivity);
         if (cast.isConnected() || CastController.isAvailable(mActivity)) {
             Action playOnTv = new Action(R.id.action_mobile_play_on_tv, cast.isConnected()
                     ? mActivity.getString(R.string.mobile_cast_playing_on, cast.tvName())
                     : mActivity.getString(R.string.mobile_cast_play_on_tv));
             playOnTv.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_cast));
-            actions.add(playOnTv);
+            more.add(playOnTv);
         }
-        // The app's Settings screen, opened over the player so Back returns to this video.
         Action appSettings = new Action(R.id.action_mobile_app_settings, mActivity.getString(R.string.mobile_app_settings));
         appSettings.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_settings));
-        actions.add(appSettings);
+        more.add(appSettings);
+        mMoreActions = more;
+
         mSheetTitle.setText(R.string.mobile_player_settings);
         mSheetList.setAdapter(new ActionAdapter(actions));
         showSheet(Math.min(actions.size() * dp(SHEET_ROW_HEIGHT_DP), maxSheetListHeight()));
+    }
+
+    private String audioTrackLabel(PlaybackView player) {
+        FormatItem current = player != null ? player.getAudioFormat() : null;
+        if (current == null) {
+            return null;
+        }
+        String language = SubtitleTrack.trim(current.getLanguage());
+        if (TextUtils.isEmpty(language)) {
+            return mActivity.getString(R.string.original_lang);
+        }
+        String display = new java.util.Locale(language).getDisplayLanguage();
+        return TextUtils.isEmpty(display) ? language : display;
     }
 
     /** Offline saving needs a regular (not live) video with an id. */
@@ -778,7 +785,40 @@ final class ModernPlayerChrome {
                     ? icon.getConstantState().newDrawable().mutate() : icon : null);
             CharSequence label = action.getLabel1() != null ? action.getLabel1() : action.getLabel2();
             holder.label.setText(label != null ? label : "");
+            PlaybackView player = PlaybackPresenter.instance(mActivity).getPlayer();
+            PlayerData playerData = PlayerData.instance(mActivity);
+            String value = null;
+            long id = action.getId();
+            if (id == R.id.action_mobile_quality) {
+                value = SimplePlaybackSettings.getQualityLabel(mActivity, playerData, player);
+            } else if (id == R.id.action_video_speed) {
+                value = SimplePlaybackSettings.getSpeedLabel(mActivity, player != null ? player.getSpeed() : playerData.getSpeed());
+            } else if (id == R.id.lb_control_closed_captioning) {
+                value = SimplePlaybackSettings.getCaptionLabel(mActivity, player);
+            } else if (id == R.id.action_mobile_sleep_timer) {
+                value = SimplePlaybackSettings.getSleepTimerLabel(mActivity, playerData.getSleepTimerHours());
+            } else if (id == R.id.action_mobile_audio_track) {
+                value = audioTrackLabel(player);
+            }
+            holder.value.setText(value != null ? value : "");
+            holder.value.setVisibility(TextUtils.isEmpty(value) ? View.GONE : View.VISIBLE);
             holder.itemView.setOnClickListener(v -> {
+                if (action.getId() == R.id.action_mobile_quality) {
+                    closeSheet();
+                    SimplePlaybackSettings.showQualityDialog(mActivity);
+                    return;
+                }
+                if (action.getId() == R.id.action_mobile_sleep_timer) {
+                    closeSheet();
+                    SimplePlaybackSettings.showSleepTimerDialog(mActivity);
+                    return;
+                }
+                if (action.getId() == R.id.action_video_speed) {
+                    closeSheet();
+                    PlaybackPresenter.instance(mActivity).onButtonLongClicked(R.id.action_video_speed,
+                            isOn(R.id.action_video_speed) ? PlayerUI.BUTTON_ON : PlayerUI.BUTTON_OFF);
+                    return;
+                }
                 if (action.getId() == R.id.action_mobile_back) {
                     openActionsSheet();
                     return;
@@ -838,11 +878,13 @@ final class ModernPlayerChrome {
         final class Holder extends RecyclerView.ViewHolder {
             final ImageView icon;
             final TextView label;
+            final TextView value;
 
             Holder(View view) {
                 super(view);
                 icon = view.findViewById(R.id.modern_sheet_row_icon);
                 label = view.findViewById(R.id.modern_sheet_row_label);
+                value = view.findViewById(R.id.modern_sheet_row_value);
             }
         }
     }

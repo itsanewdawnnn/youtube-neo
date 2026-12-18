@@ -15,6 +15,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimplePlaybackSettings;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.NotificationPollWorker;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsDialogs;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsReporter;
@@ -79,7 +80,9 @@ final class MobileSettingsRows {
         items.add(header(context, R.string.mobile_settings_group_playback));
         items.add(row(context, R.string.mobile_player_style_title,
                 () -> showPlayerStylePicker(context), R.drawable.settings_player_style));
-        take(context, upstream, items, R.string.settings_player);
+        upstream.remove(context.getString(R.string.settings_player));
+        items.add(row(context, R.string.playback_settings,
+                () -> SimplePlaybackSettings.showPlaybackSettingsDialog(context), R.drawable.ic_modern_settings));
         take(context, upstream, items, R.string.subtitle_category_title);
         items.add(row(context, R.string.mobile_swipe_gestures_title,
                 () -> showSwipeGesturesToggle(context), R.drawable.settings_swipe_gestures));

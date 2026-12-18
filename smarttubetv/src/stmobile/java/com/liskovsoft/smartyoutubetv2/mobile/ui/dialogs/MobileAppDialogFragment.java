@@ -48,7 +48,7 @@ import java.util.List;
  */
 public class MobileAppDialogFragment extends Fragment implements AppDialogView {
     /** A single-category sub-dialog this short (or shorter) is presented as a bottom-sheet card. */
-    private static final int SHEET_MAX_ROWS = 5;
+    private static final int SHEET_MAX_ROWS = 10;
 
     private AppDialogPresenter mPresenter;
     private TextView mTitleView;
@@ -245,7 +245,7 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
         }
 
         FrameLayout.LayoutParams contentLp = (FrameLayout.LayoutParams) mContent.getLayoutParams();
-        LinearLayout.LayoutParams listLp = (LinearLayout.LayoutParams) mOptionsContainer.getLayoutParams();
+                    LinearLayout.LayoutParams listLp = (LinearLayout.LayoutParams) mOptionsContainer.getLayoutParams();
 
         if (sheet) {
             contentLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -253,9 +253,14 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
             mContent.setBackgroundResource(R.drawable.mobile_sheet_bg);
             mContent.setClickable(true); // swallow taps on the card so they don't dismiss
 
-            // Hug the content instead of stretching to fill the screen.
+            // Hug the content instead of stretching to fill the screen, with a height cap so
+            // longer option lists still fit in the card and scroll internally.
             listLp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             listLp.weight = 0;
+            if (mList instanceof MaxHeightRecyclerView) {
+                int maxHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.65f);
+                ((MaxHeightRecyclerView) mList).setMaxHeight(maxHeight);
+            }
 
             mHandle.setVisibility(View.VISIBLE);
             mHeader.setBackgroundColor(0); // let the rounded card surface show through the top
@@ -271,6 +276,9 @@ public class MobileAppDialogFragment extends Fragment implements AppDialogView {
 
             listLp.height = 0;
             listLp.weight = 1;
+            if (mList instanceof MaxHeightRecyclerView) {
+                ((MaxHeightRecyclerView) mList).setMaxHeight(0);
+            }
 
             mHandle.setVisibility(View.GONE);
             mHeader.setBackgroundResource(R.color.mobile_primary);

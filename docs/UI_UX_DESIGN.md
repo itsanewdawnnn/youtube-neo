@@ -147,14 +147,16 @@ Root: MobileBrowseActivity (singleTask)
 │   ├── Description (expand)
 │   ├── Queue / Up next
 │   ├── Playlists sheet (simpan ke playlist)
-│   ├── Settings player sheet (kecepatan, kualitas, subtitle, audio, offline, Play on TV)
+│   ├── Player settings sheet (Quality, Playback speed, Captions, Sleep timer, More)
+│   │   └── More: Playback settings, Audio track, Save offline, Play on TV, App settings
 │   └── Picture-in-Picture / Mini-player / background audio
 ├── Playlist detail (MobilePlaylistActivity) ──► daftar video + Putar semua / Acak
 ├── History (MobileHistoryActivity atau daftar di You)
 ├── Downloads (MobileOfflineActivity)
 ├── Notifications (MobileNotificationsActivity / section TYPE_NOTIFICATIONS)
 ├── Profile / Akun (MobileAccountActivity / bagian You)
-├── Settings (MobileSettingsActivity) ──► sub-halaman upstream (Playback, General, Subtitles, dll.)
+├── Settings (MobileSettingsActivity) ──► grup Playback (Player style, Playback settings, Captions,
+│   Swipe gestures, Hold for 2x speed, Mini-player, SponsorBlock, DeArrow) + grup lain
 ├── About (MobileAboutActivity)
 ├── Sign-in (MobileSignInActivity)
 └── Secondary (tetap ada, tidak dihapus): Music, Gaming, News, Sports, LIVE, Kids,
@@ -361,13 +363,22 @@ Subscriptions, You.
 └──────────────────────────────────────┘
 ```
 
-- Tap video: tampilkan/sembunyikan kontrol; double-tap kiri/kanan: seek ±10 detik;
-  swipe vertikal (kiri = kecerahan, kanan = volume) di landscape; pinch zoom; tahan 2x kecepatan.
+- Tap video: tampilkan/sembunyikan kontrol; double-tap kiri/kanan: seek sesuai Playback settings
+  (default 10 detik); swipe vertikal (kiri = kecerahan, kanan = volume) di landscape; pinch zoom;
+  tahan 2x kecepatan.
 - Rotasi ke landscape: player penuh, kontrol overlay (lihat 4.8). Tombol fullscreen tersedia.
 - Deskripsi expand: views, tanggal, hashtag, link yang bisa diketuk, kartu link video, transkrip (bila ada).
 - Tombol Share: sheet dengan copy link, share, "share at current time" (sudah ada `MobileShareDialog`).
 - Save: bottom sheet playlist (sudah ada di `MobilePlaybackFragment`).
-- More: sheet aksi (kualitas, kecepatan, subtitle, audio track, Play on TV, simpan offline, laporan).
+- Tombol gerigi membuka **Player settings** (bottom sheet): Quality, Playback speed, Captions,
+  Sleep timer, More. Tiap baris menampilkan nilai saat ini. More berisi Playback settings,
+  Audio track (hanya bila video punya beberapa bahasa), Save offline, Play on TV, App settings.
+- Quality: Auto (recommended), Higher picture quality, Data saver, Advanced (daftar resolusi
+  144p–2160p yang tersedia). Playback speed: slider Normal / 0.25x–2x. Captions: daftar bahasa
+  plus Off. Sleep timer: Off, 10/15/20/30/45 menit, 1 hour, End of video; hitungan dimulai saat
+  dipilih, bukan di-reset oleh tombol.
+- Playback settings (dari More atau Settings): Autoplay next video, Zoom to fill screen,
+  Double-tap to seek (5/10/15/20/30/60 detik). Tidak ada codec, preset, buffer, atau opsi TV.
 - Back: screenshot/posisi disimpan; mini-player muncul bila diaktifkan.
 
 ### 4.8 Player Landscape
@@ -552,7 +563,8 @@ Subscriptions, You.
 ├──────────────────────────────────────┤
 │ PLAYBACK                              │
 │  Player style            Modern    [>]│
-│  Background audio        On        [>]│
+│  Playback settings                 [>]│
+│  Captions                          [>]│
 │  ...                                  │
 │ APPEARANCE                            │
 │  Theme                   System    [>]│

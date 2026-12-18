@@ -12,4 +12,6 @@
     <item name="action_mobile_save_offline" type="id" />
     <!-- Modern player sheet row: send the video to a SmartTube TV ("Play on TV"). -->
     <item name="action_mobile_play_on_tv" type="id" />
+    <item name="action_mobile_quality" type="id" />
+    <item name="action_mobile_sleep_timer" type="id" />
 </resources>

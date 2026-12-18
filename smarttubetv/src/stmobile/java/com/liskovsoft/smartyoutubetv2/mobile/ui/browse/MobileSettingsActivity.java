@@ -88,6 +88,12 @@ public class MobileSettingsActivity extends MobileActivity {
                 mScannable.add(item);
             }
         }
+        String playbackSettings = getString(R.string.playback_settings);
+        for (SettingsItem item : mItems) {
+            if (playbackSettings.equals(item.title)) {
+                mScannable.add(item);
+            }
+        }
         setupSearch();
     }
 

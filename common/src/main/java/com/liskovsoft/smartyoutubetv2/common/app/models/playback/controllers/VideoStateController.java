@@ -15,6 +15,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimplePlaybackSettings;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
@@ -40,6 +41,7 @@ public class VideoStateController extends BasePlayerController {
     @Nullable
     private Boolean mRestoreLiveEdge;
     private long mSleepTimerStartMs;
+    private long mLastSleepTimerSetTimeMs = -1;
 
     @Override
     public void onInit() {
@@ -125,7 +127,9 @@ public class VideoStateController extends BasePlayerController {
         // Reset auto-save history timer
         mTickleCount = 0;
 
-        mSleepTimerStartMs = System.currentTimeMillis();
+        if (!HQDialogController.sSimplified) {
+            mSleepTimerStartMs = System.currentTimeMillis();
+        }
     }
 
     @Override
@@ -143,10 +147,12 @@ public class VideoStateController extends BasePlayerController {
 
     @Override
     public boolean onKeyDown(int keyCode) {
-        mSleepTimerStartMs = System.currentTimeMillis();
+        if (!HQDialogController.sSimplified) {
+            mSleepTimerStartMs = System.currentTimeMillis();
+        }
 
         // Remove error msg if needed
-        if (getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
+        if (!HQDialogController.sSimplified && getPlayer() != null && getPlayerData().getSleepTimerHours() > 0) {
             getPlayer().setVideo(getVideo());
         }
 
@@ -173,6 +179,23 @@ public class VideoStateController extends BasePlayerController {
         }
 
         float sleepHours = getPlayerData().getSleepTimerHours();
+        if (HQDialogController.sSimplified) {
+            long setTime = getPlayerData().getSleepTimerSetTimeMs();
+            if (setTime != mLastSleepTimerSetTimeMs) {
+                mLastSleepTimerSetTimeMs = setTime;
+                mSleepTimerStartMs = System.currentTimeMillis();
+            }
+            if (sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000) {
+                String label = SimplePlaybackSettings.getSleepTimerLabel(getContext(), sleepHours);
+                getPlayerData().setSleepTimerHours(0);
+                mLastSleepTimerSetTimeMs = getPlayerData().getSleepTimerSetTimeMs();
+                getPlayer().setPlayWhenReady(false);
+                getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer) + " (" + label + ")");
+                getPlayer().showOverlay(true);
+                Helpers.enableScreensaver(getActivity());
+            }
+            return;
+        }
         if (sleepHours > 0 && System.currentTimeMillis() - mSleepTimerStartMs > sleepHours * 60 * 60 * 1_000) {
             getPlayer().setPlayWhenReady(false);
             getPlayer().setTitle(getContext().getString(R.string.player_sleep_timer)

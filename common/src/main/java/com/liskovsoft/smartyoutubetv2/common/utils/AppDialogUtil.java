@@ -25,6 +25,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.SimpleMediaItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerManager;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
@@ -71,7 +72,7 @@ public class AppDialogUtil {
     private static final int AUDIO_LANGUAGE_ID = 138;
     private static final int PLAYER_SCREEN_TIMEOUT_ID = 139;
     private static final int PLAYER_SCREEN_DIMMING_ID = 140;
-    private static final int PLAYER_SPEED_LIST_ID = 141;
+    public static final int PLAYER_SPEED_LIST_ID = 141;
     private static final int PLAYER_REMEMBER_SPEED_ID = 142;
     private static final int PLAYER_SPEED_MISC_ID = 143;
     private static final int PITCH_EFFECT_ID = 144;
@@ -760,12 +761,14 @@ public class AppDialogUtil {
     public static OptionCategory createSpeedListCategory(Context context, PlayerManager playbackController) {
         PlayerData playerData = PlayerData.instance(context);
         List<OptionItem> items = new ArrayList<>();
-
-        PlayerTweaksData data = PlayerTweaksData.instance(context);
-        for (float speed : data.isLongSpeedListEnabled() ? Utils.SPEED_LIST_LONG :
-                data.isExtraLongSpeedListEnabled() ? Utils.SPEED_LIST_EXTRA_LONG : Utils.SPEED_LIST_SHORT) {
+        boolean simplified = HQDialogController.sSimplified;
+        float[] speeds = simplified
+                ? new float[] {0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f}
+                : PlayerTweaksData.instance(context).isLongSpeedListEnabled() ? Utils.SPEED_LIST_LONG :
+                PlayerTweaksData.instance(context).isExtraLongSpeedListEnabled() ? Utils.SPEED_LIST_EXTRA_LONG : Utils.SPEED_LIST_SHORT;
+        for (float speed : speeds) {
             items.add(UiOptionItem.from(
-                    String.valueOf(speed),
+                    simplified ? SimplePlaybackSettings.getSpeedLabel(context, speed) : String.valueOf(speed),
                     optionItem -> {
                         if (playbackController != null) {
                             // Persist the choice first so it survives the player engine being

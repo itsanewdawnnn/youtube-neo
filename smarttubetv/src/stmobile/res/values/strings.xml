@@ -91,6 +91,9 @@
     <string name="mobile_player_captions">Captions</string>
     <string name="mobile_player_settings">Player settings</string>
     <string name="playback_settings">Playback settings</string>
+    <string name="subtitle_category_title">Captions</string>
+    <string name="video_speed">Playback speed</string>
+    <string name="action_video_speed">Playback speed</string>
     <string name="mobile_player_audio_track">Audio track</string>
     <string name="mobile_app_settings">App settings</string>
     <string name="mobile_player_fullscreen">Full screen</string>

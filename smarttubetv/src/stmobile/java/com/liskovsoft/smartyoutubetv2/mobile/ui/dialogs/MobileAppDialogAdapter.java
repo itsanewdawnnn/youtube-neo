@@ -21,6 +21,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionCategory;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
+import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
+import com.liskovsoft.smartyoutubetv2.common.utils.SimplePlaybackSettings;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
 import java.util.ArrayList;
@@ -401,7 +403,7 @@ class MobileAppDialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private void bindSlider(SliderHolder h, Row row) {
         final OptionCategory category = row.category;
         final List<OptionItem> options = category.options;
-        h.title.setText(category.title);
+        h.title.setText(category.id == AppDialogUtil.PLAYER_SPEED_LIST_ID ? "" : category.title);
 
         int selectedIndex = 0;
         for (int i = 0; i < options.size(); i++) {
@@ -553,7 +555,10 @@ class MobileAppDialogAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
      * staying consistent with the same range shown on multi-category settings screens.
      */
     private static boolean shouldSlider(OptionCategory category) {
-        if (category.type != OptionCategory.TYPE_RADIO_LIST
+        if (category.id == SimplePlaybackSettings.SLEEP_TIMER_ID
+                || category.id == SimplePlaybackSettings.SEEK_STEP_ID
+                || category.id == SimplePlaybackSettings.QUALITY_ADVANCED_ID
+                || category.type != OptionCategory.TYPE_RADIO_LIST
                 || category.options == null || category.options.size() < 3
                 || selectedOf(category) == null) {
             return false;
