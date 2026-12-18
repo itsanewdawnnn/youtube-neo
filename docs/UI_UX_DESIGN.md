@@ -11,7 +11,7 @@ Status: rancangan selesai. Implementasi awal (Fase 0–3 sebagian) sudah berjala
 
 ## 1. Prinsip Desain
 
-1. **Pola ponsel YouTube:** navigasi bawah 5 item (Home, Shorts, Create, Subscriptions, You),
+1. **Pola ponsel YouTube:** navigasi bawah 4 item (Home, Shorts, Subscriptions, You); tombol Create dihapus atas instruksi pemilik (18 Desember 2026),
    top app bar ringkas, kartu video dengan thumbnail 16:9, avatar channel, judul 2 baris.
 2. **Hitam/putih sebagai kanvas:** latar gelap `#0F0F0F` (pure black `#000000` opsional), latar terang
    `#FFFFFF`; aksen merek merah `#FF0000` untuk elemen aktif/progress; biru `#3EA6FF`/`#065FD4` untuk link.
@@ -104,7 +104,7 @@ jangan memakai teks lebih kecil dari 11sp; teks ikut skala ukuran font sistem.
 
 | Komponen | Deskripsi | Perilaku |
 |---|---|---|
-| `YnBottomNav` | 5 item: Home, Shorts, Create (pill "+" di tengah), Subscriptions, You (avatar). | Tap item → pindah tab, reselect → scroll ke atas/muat ulang terlihat; state aktif diberi warna teks penuh + ikon filled; Create membuka bottom sheet |
+| `YnBottomNav` | 4 item: Home, Shorts, Subscriptions, You (avatar), sama lebar. | Tap item → pindah tab, reselect → scroll ke atas/muat ulang terlihat; state aktif diberi warna teks penuh + ikon filled |
 | `YnTopAppBar` | Kiri: logo YouTube Neo (Home) atau back arrow; kanan: cast, notifikasi (badge), search; avatar di You. | Tap logo → Home; search → layar Search; bell → Notifications; ikon minimal 48dp |
 | `YnVideoCard` | Thumbnail 16:9 radius 12dp, badge durasi, progress bar merah, avatar channel 36dp, judul 16sp (2 baris), channel + metadata 12–14sp, menu 3 titik. | Tap → player; tap avatar/nama channel → Channel; long-press → menu konteks (simpan, antre, playlist, dll.); menu → opsi video |
 | `YnShortsCard` | Kartu vertikal 9:16 dengan judul/views. | Tap → Shorts player pada item itu |
@@ -137,7 +137,6 @@ Root: MobileBrowseActivity (singleTask)
 ├── Bottom navigation (YnBottomNav)
 │   ├── Home ──────────────► Tab Home (feed: chips kategori, Shorts shelf, kartu video)
 │   ├── Shorts ────────────► Tab Shorts (player vertikal penuh, pager)
-│   ├── Create (+) ────────► Bottom sheet Create (opsi belum tersedia + info)
 │   ├── Subscriptions ─────► Tab Subscriptions (feed channel + daftar Channels)
 │   └── You ───────────────► Tab You (profil, menu akun/konten, Settings, About)
 │
@@ -165,10 +164,9 @@ Root: MobileBrowseActivity (singleTask)
 Perbedaan dengan kondisi sekarang (hasil audit):
 
 - Sekarang: Home memakai **DrawerLayout** (`mobile_browse_fragment.xml`) + toolbar 56dp;
-  bottom nav hanya ada di dalam Shorts player (`fragment_playback.xml` → `mobile_shorts_nav_bar`,
-  item Home/Shorts/Subscriptions/Playlists/You) dan profil sheet. Belum ada tab Create.
-- Rancangan: bottom nav menjadi navigasi utama di **root** (5 item termasuk Create dan You),
-  drawer diganti menjadi menu sekunder di dalam You/Settings.
+  bottom nav sudah menjadi navigasi utama di **root** (`MobileBrowseActivity`) dengan 4 item
+  (Home, Shorts, Subscriptions, You); tombol Create dihapus 18 Desember 2026. Drawer lama
+  dipertahankan sebagai menu sekunder di dalam You/Settings.
 
 ---
 
@@ -209,7 +207,7 @@ Notasi: `[ikon]` = ikon 24dp, `[Avatar]` = bulat, `▼` = dapat di-scroll.
 │ └───────────────┘ └────────────┘     │
 │ [A] Judul ...                        │
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │  BottomNav 56dp
+│ [Home]   [Shorts]   [Subs]   [You]   │  BottomNav 56dp (4 item)
 └──────────────────────────────────────┘
 ```
 
@@ -237,7 +235,7 @@ Notasi: `[ikon]` = ikon 24dp, `[Avatar]` = bulat, `▼` = dapat di-scroll.
 │ ♪ Suara asli - channel               │
 │ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ │  seek bar tipis
 ├──────────────────────────────────────┤
-│  [Home]  [Shorts]  [  +  ]  [Subs] [You] │  BottomNav (latar gradasi gelap)
+│ [Home]   [Shorts]   [Subs]   [You]   │  BottomNav (latar gradasi gelap)
 └──────────────────────────────────────┘
 ```
 
@@ -245,29 +243,12 @@ Notasi: `[ikon]` = ikon 24dp, `[Avatar]` = bulat, `▼` = dapat di-scroll.
 - Shorts tab memakai `TYPE_SHORTS` dan `MobilePlaybackFragment` mode Shorts yang sudah ada.
 - Player Shorts portrait; di tablet/landscape video difit dengan side bar.
 
-### 4.3 Create (bottom sheet)
+### 4.3 Create (dihapus 18 Desember 2026)
 
-```text
-┌──────────────────────────────────────┐
-│              ▁▁▁▁                    │  handle
-│  Create                              │
-├──────────────────────────────────────┤
-│  [▶]  Create a Short                 │
-│  [↑]  Upload a video                 │
-│  [●]  Go live                        │
-│  [✎]  Create post                    │
-├──────────────────────────────────────┤
-│  Fitur membuat/mengunggah konten     │
-│  belum tersedia di YouTube Neo.      │
-│  [Mengerti]                          │
-└──────────────────────────────────────┘
-```
-
-- Create adalah tombol pill "+" di tengah bottom nav (tinggi 36dp, latar `surface_variant`/merah
-  saat ditekan), bukan tab halaman.
-- Engine SmarterTube hanya membaca konten (tidak ada API upload/Go live/post). Oleh karena itu
-  sheet menampilkan opsi seperti YouTube tetapi dengan status jelas "belum tersedia", bukan tombol
-  palsu. Rencana jangka panjang: upload/Go live hanya jika ada API baru (di luar cakupan Tahap 5).
+Tombol Create dan bottom sheet Create sudah dihapus dari bottom nav shell maupun pemutar.
+Engine SmarterTube hanya membaca konten (tidak ada API upload/Go live/post), sehingga entri
+informasional tidak lagi ditampilkan. Navigasi bawah kini 4 item seimbang: Home, Shorts,
+Subscriptions, You.
 
 ### 4.4 Subscriptions
 
@@ -648,10 +629,10 @@ bertahap dengan resource `layout-land`/span kolom yang sudah ada
 
 | Kategori | Lebar | Home feed | Grid channel/search | Bottom nav | Catatan |
 |---|---|---|---|---|---|
-| Compact | <360dp | 1 kolom | 2 kolom | 5 item, label 10–11sp | Thumbnail full-width, teks 2 baris |
-| Normal | 360–599dp | 1 kolom | 2 kolom | 5 item | Target utama (720×1280 = 360dp) |
-| Tablet portrait | ≥600dp | 2 kolom/baris seperti YouTube tablet | 3 kolom (sudah ada `values-sw600dp`) | 5 item + lebar konten maks 840dp | Drawer lama lebar 320dp tidak dipakai |
-| Tablet landscape | ≥600dp-land | 3–4 kolom | 4 kolom (`values-sw600dp-land`) | 5 item | Mini-player dan panel pemutar diperlebar |
+| Compact | <360dp | 1 kolom | 2 kolom | 4 item, label 10–11sp | Thumbnail full-width, teks 2 baris |
+| Normal | 360–599dp | 1 kolom | 2 kolom | 4 item | Target utama (720×1280 = 360dp) |
+| Tablet portrait | ≥600dp | 2 kolom/baris seperti YouTube tablet | 3 kolom (sudah ada `values-sw600dp`) | 4 item + lebar konten maks 840dp | Drawer lama lebar 320dp tidak dipakai |
+| Tablet landscape | ≥600dp-land | 3–4 kolom | 4 kolom (`values-sw600dp-land`) | 4 item | Mini-player dan panel pemutar diperlebar |
 
 Nilai integer yang sudah ada: `mobile_feed_span` (2 default; 3 di sw600dp), `mobile_grid_span` (2),
 `mobile_shelf_card_percent` (66 default; `values-land` dan `sw600dp` sudah punya override).
@@ -666,7 +647,7 @@ Nilai integer yang sudah ada: `mobile_feed_span` (2 default; 3 di sw600dp), `mob
 | Top app bar | Toolbar 56dp di `mobile_browse_fragment.xml` (`btn_menu`, `toolbar_title`, `btn_search`, `btn_account`) | **Modifikasi** | Ganti dengan `mobile_top_app_bar.xml` (logo, cast, notifications, search, avatar) |
 | Home | `MobileBrowseFragment`, `ShelfAdapter` (`mobile_shelf.xml`), `VideoCardAdapter` (`mobile_video_card.xml`), `BrowsePresenter` | **Modifikasi** | Konten dari presenter yang sama (`TYPE_HOME`, `TYPE_MUSIC`, dst.); ganti tampilan kartu, tambah chips, skeleton/empty state |
 | Shorts tab | `MediaGroup.TYPE_SHORTS`, `MobilePlaybackFragment` mode Shorts, `mobile_shorts_action_rail.xml`, `fragment_playback.xml` | **Pertahankan + modifikasi** | Pindahkan pemutar Shorts ke tab Shorts; bottom nav global menggantikan `mobile_shorts_nav_bar` internal |
-| Create sheet | belum ada | **Baru** | `CreateSheetFragment` / layout `sheet_create.xml`; 4 opsi belum tersedia |
+| Create sheet | dihapus 18 Desember 2026 | **Dihapus** | Tombol Create, sheet, ikon, dan string terkait dihapus dari shell dan pemutar |
 | Subscriptions | `BrowsePresenter` section `TYPE_SUBSCRIPTIONS`, section `TYPE_CHANNELS` di drawer, `MobileBrowseFragment` mode grid | **Modifikasi** | Tab baru memanggil section yang sama; tambah baris avatar channel & empty state login |
 | You | drawer footer (`drawer_settings`, `drawer_saved`, `drawer_about`), `mobile_shorts_profile_sheet`, `AccountSelectionPresenter`, `MobileSettingsActivity`, `MobileOfflineActivity`, `MobileAboutActivity` | **Modifikasi + baru** | Buat `YouTabFragment` + `mobile_you_fragment.xml`; tautan ke layar yang sudah ada |
 | Profile/akun | `MobileSignInFragment`, `AccountSelectionPresenter`, `AccountSettingsPresenter` | **Modifikasi + baru** | Buat `MobileProfileActivity` (atau panel di You) |
@@ -702,9 +683,9 @@ controller playback, `SettingsSearchIndex`, `MobileUpdateChecker`, `ApkAssetSele
 `VideoCardAdapter`, `ShelfAdapter`, `UpNextRowAdapter`, `MobileCommentsAdapter`,
 `MiniPlayerBar`, layout terkait, token warna/string/ikon.
 
-**Baru:** bottom nav + tab host, top app bar, tab Home/Shorts/Subscriptions/You, Create sheet,
+**Baru:** bottom nav + tab host, top app bar, tab Home/Shorts/Subscriptions/You,
 Profile, Playlist detail, History, Notifications, ikon baru, komponen `YnEmptyState`/`YnSkeleton`,
-tes unit untuk pemetaan tab/back stack.
+tes unit untuk pemetaan tab/back stack. Create sheet dihapus 18 Desember 2026.
 
 **Tidak dihapus:** seluruh fitur yang ada (Music, Gaming, News, Sports, LIVE, Kids, Channels,
 History, Playlists, Notifications, Saved videos, Blocked channels, Playback queue, Play on TV,
@@ -748,12 +729,12 @@ live chat, offline saving, pengaturan upstream, cast remote, add device/TV) teta
 
 ## 9. Ringkasan Keputusan Desain
 
-- Bottom navigation 5 item: **Home, Shorts, Create (+), Subscriptions, You**; Create berupa bottom sheet.
+- Bottom navigation 4 item: **Home, Shorts, Subscriptions, You**; tombol Create dihapus (18 Desember 2026).
 - Home memakai top app bar + chips + kartu video ala YouTube; drawer tidak lagi menjadi navigasi utama.
 - Semua section lama dipertahankan dan dipetakan ke tab/menu baru.
 - Tema Light/Dark/Pure black memakai mekanisme yang sudah ada; token warna diperbarui ke palet YouTube
   (aksen merah).
 - Player tetap memakai engine dan layar yang ada; yang berubah adalah tampilan, sheet, dan pemecahan
   kelas besar.
-- Komentar tetap read-only; Create/upload belum tersedia dan ditampilkan jujur.
+- Komentar tetap read-only; tombol Create/upload dihapus karena belum didukung engine.
 - Implementasi dilakukan bertahap sesuai [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md).

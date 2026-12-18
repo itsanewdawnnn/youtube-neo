@@ -15,10 +15,10 @@
         android:id="@+id/section_list"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipToPadding="false"
+        android:clipToPadding="true"
         android:paddingStart="12dp"
-        android:paddingEnd="4dp"
-        android:paddingTop="4dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="8dp"
         android:paddingBottom="8dp"
         android:scrollbars="none" />
 
@@ -69,10 +69,18 @@
             <Button
                 android:id="@+id/empty_button"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="40dp"
                 android:layout_marginTop="16dp"
-                android:textColor="@color/yn_on_accent"
-                android:backgroundTint="@color/yn_accent"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:fontFamily="sans-serif-medium"
+                android:textAllCaps="false"
+                android:textColor="@color/yn_signin_button_text"
+                android:textSize="14sp"
+                android:background="@drawable/bg_yn_signin_button"
+                android:stateListAnimator="@null"
                 android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>

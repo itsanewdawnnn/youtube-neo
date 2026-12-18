@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    Phone Search screen. The toolbar holds the query field; the area below shows either
-    query suggestions (while typing) or a 2-column grid of results (after a search).
+    Phone Search screen. The toolbar mirrors YouTube: back arrow, a rounded search pill
+    (query field + clear/voice icons) and the filter button. The area below shows either
+    query suggestions (while typing) or the results list (after a search).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/search_root"
@@ -15,65 +16,80 @@
         android:layout_height="56dp"
         android:orientation="horizontal"
         android:gravity="center_vertical"
-        android:background="@color/mobile_primary">
+        android:background="@color/mobile_background"
+        android:paddingEnd="4dp">
 
-        <TextView
+        <ImageView
             android:id="@+id/btn_back"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:gravity="center"
-            android:text="←"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="24sp"
-            android:background="?android:attr/selectableItemBackground" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_back"
+            android:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_back"
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
 
-        <EditText
-            android:id="@+id/search_input"
+        <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:background="@null"
-            android:hint="@string/mobile_search_hint"
-            android:textColorHint="@color/mobile_text_secondary"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="17sp"
-            android:singleLine="true"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:importantForAutofill="no" />
+            android:layout_marginEnd="4dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:background="@drawable/bg_yn_search_pill"
+            android:paddingStart="16dp"
+            android:paddingEnd="4dp">
 
-        <TextView
+            <EditText
+                android:id="@+id/search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:hint="@string/mobile_search_hint"
+                android:textColorHint="@color/mobile_text_secondary"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="16sp"
+                android:singleLine="true"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:importantForAutofill="no" />
+
+            <ImageView
+                android:id="@+id/btn_clear"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_yn_close"
+                android:tint="@color/mobile_text_secondary"
+                android:contentDescription="@string/mobile_settings_search_clear"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/btn_voice"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:src="@drawable/ic_yn_mic"
+                android:tint="@color/mobile_text_secondary"
+                android:contentDescription="@string/mobile_search_voice"
+                android:background="?android:attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
+
+        <ImageView
             android:id="@+id/btn_filter"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:gravity="center"
-            android:text="⚙"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_tune"
+            android:tint="@color/mobile_text_primary"
             android:contentDescription="@string/mobile_search_filters"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="22sp"
             android:visibility="gone"
-            android:background="?android:attr/selectableItemBackground" />
-
-        <TextView
-            android:id="@+id/btn_voice"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:gravity="center"
-            android:text="🎤"
-            android:contentDescription="@string/mobile_search_voice"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="20sp"
-            android:background="?android:attr/selectableItemBackground" />
-
-        <TextView
-            android:id="@+id/btn_clear"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:gravity="center"
-            android:text="✕"
-            android:textColor="@color/mobile_text_primary"
-            android:textSize="18sp"
-            android:background="?android:attr/selectableItemBackground" />
+            android:background="?android:attr/selectableItemBackgroundBorderless" />
     </LinearLayout>
 
     <FrameLayout
@@ -107,6 +123,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
+            android:indeterminateTint="@color/yn_accent"
             android:visibility="gone" />
 
         <TextView

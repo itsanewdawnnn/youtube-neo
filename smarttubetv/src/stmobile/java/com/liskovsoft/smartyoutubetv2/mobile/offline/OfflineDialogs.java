@@ -16,6 +16,6 @@ public final class OfflineDialogs {
     private OfflineDialogs() {}
 
     public static AlertDialog.Builder builder(Context context) {
-        return new AlertDialog.Builder(new ContextThemeWrapper(context, R.style.Theme_SmarterTube_Mobile));
+        return new AlertDialog.Builder(new ContextThemeWrapper(context, R.style.Theme_YouTubeNeo_Mobile));
     }
 }

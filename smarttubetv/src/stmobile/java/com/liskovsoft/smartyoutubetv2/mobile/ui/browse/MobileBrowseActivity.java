@@ -9,7 +9,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,6 +26,8 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.mobile.cast.CastController;
+import com.liskovsoft.smartyoutubetv2.mobile.cast.CastPicker;
 import com.liskovsoft.smartyoutubetv2.mobile.notifications.NotificationPollWorker;
 import com.liskovsoft.smartyoutubetv2.mobile.stats.StatsDialogs;
 import com.liskovsoft.smartyoutubetv2.mobile.ui.base.MobileActivity;
@@ -61,11 +62,21 @@ public class MobileBrowseActivity extends MobileActivity {
     private static final String STATE_SUBPAGE_TITLE = "yn_subpage_title";
     private static final String STATE_SUBPAGE_PARENT = "yn_subpage_parent";
 
-    // One-shot requests from the player's bottom nav; consumed in onResume.
-    private static volatile int sPendingTab = -1;
-    private static volatile boolean sPendingCreate;
-    private static volatile int sPendingSubpageId = -1;
-    private static volatile String sPendingSubpageTitle;
+    /** One-shot navigation request from the player's bottom nav; consumed in onResume. */
+    private static final class PendingNav {
+        final int tab; // -1 = no tab change
+        final int subpageId; // -1 = no subpage
+        final String subpageTitle;
+
+        PendingNav(int tab, int subpageId, String subpageTitle) {
+            this.tab = tab;
+            this.subpageId = subpageId;
+            this.subpageTitle = subpageTitle;
+        }
+    }
+
+    // Single volatile reference, so a multi-part request is read and cleared as one unit.
+    private static volatile PendingNav sPendingNav;
 
     private MobileBrowseFragment mBrowseFragment;
     private YouTabFragment mYouFragment;
@@ -75,21 +86,22 @@ public class MobileBrowseActivity extends MobileActivity {
     private TextView mTopBarTitle;
     private View mBtnSearch;
     private View mBtnNotifications;
-    private View mBtnAccount;
-    private View mSheetOverlay;
+    private View mBtnCast;
+    private boolean mYouIconIsAvatar;
+    private int mNavSelectedIndex = TAB_HOME;
     private int mCurrentTab = TAB_HOME;
     private boolean mSubpage;
     @Nullable
     private String mSubpageTitle;
     private int mSubpageParentTab = TAB_HOME;
     private final int[] mTabIds = {
-            R.id.yn_tab_home, R.id.yn_tab_shorts, R.id.yn_tab_create,
+            R.id.yn_tab_home, R.id.yn_tab_shorts,
             R.id.yn_tab_subscriptions, R.id.yn_tab_you};
     private final int[] mTabIconIds = {
-            R.id.yn_tab_home_icon, R.id.yn_tab_shorts_icon, R.id.yn_create_icon,
+            R.id.yn_tab_home_icon, R.id.yn_tab_shorts_icon,
             R.id.yn_tab_subs_icon, R.id.yn_tab_you_icon};
     private final int[] mTabLabelIds = {
-            R.id.yn_tab_home_label, R.id.yn_tab_shorts_label, R.id.yn_create_label,
+            R.id.yn_tab_home_label, R.id.yn_tab_shorts_label,
             R.id.yn_tab_subs_label, R.id.yn_tab_you_label};
 
     @Override
@@ -105,18 +117,12 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /** Called by the player's bottom nav before it closes: select a shell tab on resume. */
     public static void requestTab(int tab) {
-        sPendingTab = tab;
+        sPendingNav = new PendingNav(tab, -1, null);
     }
 
-    /** Called by the player's Create item before it closes: open the Create sheet on resume. */
-    public static void requestCreateSheet() {
-        sPendingCreate = true;
-    }
-
-    /** Called by the player's You sheet before it closes: open a section subpage on resume. */
+    /** Called by the player's You sheet before it closes: open a subpage under You. */
     public static void requestSubpage(int sectionId, String title) {
-        sPendingSubpageId = sectionId;
-        sPendingSubpageTitle = title;
+        sPendingNav = new PendingNav(TAB_YOU, sectionId, title);
     }
 
     @Override
@@ -182,72 +188,23 @@ public class MobileBrowseActivity extends MobileActivity {
         mTopBarTitle = findViewById(R.id.yn_topbar_title);
         mBtnSearch = findViewById(R.id.yn_btn_search);
         mBtnNotifications = findViewById(R.id.yn_btn_notifications);
-        mBtnAccount = findViewById(R.id.yn_btn_account);
-        mSheetOverlay = findViewById(R.id.yn_sheet_overlay);
+        mBtnCast = findViewById(R.id.yn_btn_cast);
 
         mTopBarBack.setOnClickListener(v -> handleBack());
         mBtnSearch.setOnClickListener(v ->
                 SearchPresenter.instance(this).startSearch(null));
         mBtnNotifications.setOnClickListener(v ->
                 openSectionSubpage(MediaGroup.TYPE_NOTIFICATIONS, getString(R.string.yn_notifications_title)));
-        mBtnAccount.setOnClickListener(v ->
-                AccountSelectionPresenter.instance(this).nextAccountOrDialog());
-        mBtnAccount.setOnLongClickListener(v -> {
-            AccountSettingsPresenter.instance(this).show();
-            return true;
-        });
+        mBtnCast.setVisibility(CastController.isAvailable(this) ? View.VISIBLE : View.GONE);
+        mBtnCast.setOnClickListener(v -> CastPicker.connect(this));
         refreshAccountIcon();
     }
 
     private void setupTabs() {
         findViewById(R.id.yn_tab_home).setOnClickListener(v -> selectTab(TAB_HOME));
         findViewById(R.id.yn_tab_shorts).setOnClickListener(v -> selectTab(TAB_SHORTS));
-        findViewById(R.id.yn_tab_create).setOnClickListener(v -> openCreateSheet());
         findViewById(R.id.yn_tab_subscriptions).setOnClickListener(v -> selectTab(TAB_SUBSCRIPTIONS));
         findViewById(R.id.yn_tab_you).setOnClickListener(v -> selectTab(TAB_YOU));
-
-        setupCreateSheet();
-    }
-
-    private void setupCreateSheet() {
-        findViewById(R.id.yn_sheet_scrim).setOnClickListener(v -> closeCreateSheet());
-        int[] rows = {R.id.yn_create_upload, R.id.yn_create_live, R.id.yn_create_post, R.id.yn_create_short};
-        for (int id : rows) {
-            findViewById(id).setOnClickListener(v -> {
-                closeCreateSheet();
-                Toast.makeText(this, R.string.yn_create_unavailable, Toast.LENGTH_LONG).show();
-            });
-        }
-    }
-
-    private void openCreateSheet() {
-        if (mBrowseFragment != null) {
-            mBrowseFragment.cancelShortsFeed();
-        }
-        if (mSheetOverlay.getVisibility() == View.VISIBLE) {
-            return;
-        }
-        mSheetOverlay.setVisibility(View.VISIBLE);
-        View scrim = findViewById(R.id.yn_sheet_scrim);
-        View sheet = findViewById(R.id.yn_create_sheet);
-        scrim.setAlpha(0f);
-        scrim.animate().alpha(1f).setDuration(160).start();
-        sheet.post(() -> {
-            float h = sheet.getHeight() > 0 ? sheet.getHeight() : 400f;
-            sheet.setTranslationY(h);
-            sheet.animate().translationY(0f).setDuration(200).start();
-        });
-    }
-
-    private void closeCreateSheet() {
-        if (mSheetOverlay == null || mSheetOverlay.getVisibility() != View.VISIBLE) {
-            return;
-        }
-        View scrim = findViewById(R.id.yn_sheet_scrim);
-        View sheet = findViewById(R.id.yn_create_sheet);
-        scrim.animate().alpha(0f).setDuration(150)
-                .withEndAction(() -> mSheetOverlay.setVisibility(View.GONE)).start();
-        sheet.animate().translationY(Math.max(sheet.getHeight(), 400)).setDuration(150).start();
     }
 
     /** Home feed, or the upstream guest fallback (Music) when anonymous with no history. */
@@ -262,9 +219,6 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /** Bottom navigation tap. */
     public void selectTab(int tab) {
-        if (mSheetOverlay != null && mSheetOverlay.getVisibility() == View.VISIBLE) {
-            closeCreateSheet();
-        }
         applyTab(tab, true);
     }
 
@@ -325,11 +279,7 @@ public class MobileBrowseActivity extends MobileActivity {
      * top-bar Back arrow. Bottom navigation stays visible so every tab stays reachable.
      */
     public void openSectionSubpage(int sectionId, String title) {
-        if (mCurrentTab != TAB_YOU && mCurrentTab != TAB_HOME) {
-            mSubpageParentTab = mCurrentTab;
-        } else {
-            mSubpageParentTab = mCurrentTab;
-        }
+        mSubpageParentTab = mCurrentTab;
         if (mBrowseFragment != null) {
             mBrowseFragment.cancelShortsFeed();
         }
@@ -375,6 +325,7 @@ public class MobileBrowseActivity extends MobileActivity {
     }
 
     private void updateNavSelection(int selectedTab) {
+        mNavSelectedIndex = selectedTab;
         int selected = ContextCompat.getColor(this, R.color.yn_nav_selected);
         int unselected = ContextCompat.getColor(this, R.color.yn_nav_unselected);
         for (int i = 0; i < mTabIds.length; i++) {
@@ -383,7 +334,12 @@ public class MobileBrowseActivity extends MobileActivity {
             TextView label = findViewById(mTabLabelIds[i]);
             int color = active ? selected : unselected;
             if (icon != null) {
-                icon.setColorFilter(color);
+                // The You icon becomes the account avatar when signed in; do not tint a photo.
+                if (i == 4 && mYouIconIsAvatar) {
+                    icon.clearColorFilter();
+                } else {
+                    icon.setColorFilter(color);
+                }
             }
             if (label != null) {
                 label.setTextColor(color);
@@ -391,25 +347,31 @@ public class MobileBrowseActivity extends MobileActivity {
         }
     }
 
-    /** Update the top-bar avatar from the selected account. */
+    /**
+     * YouTube-style account entry: the You bottom-nav icon shows the signed-in account avatar
+     * (and the outline person icon when signed out). The top bar no longer carries an avatar.
+     */
     public void refreshAccountIcon() {
-        ImageView account = findViewById(R.id.yn_btn_account);
-        if (account == null) {
+        ImageView you = findViewById(R.id.yn_tab_you_icon);
+        if (you == null) {
             return;
         }
         Account current = MediaServiceManager.instance().getSelectedAccount();
         if (current != null && current.getAvatarImageUrl() != null) {
-            account.clearColorFilter();
+            mYouIconIsAvatar = true;
+            you.clearColorFilter();
             Glide.with(this)
                     .load(current.getAvatarImageUrl())
-                    .placeholder(R.drawable.browse_title_account)
+                    .placeholder(R.drawable.mobile_avatar_placeholder)
                     .circleCrop()
-                    .into(account);
+                    .into(you);
         } else {
-            Glide.with(this).clear(account);
-            account.setColorFilter(ContextCompat.getColor(this, R.color.mobile_text_primary));
-            account.setImageResource(R.drawable.browse_title_account);
+            mYouIconIsAvatar = false;
+            Glide.with(this).clear(you);
+            you.clearColorFilter();
+            you.setImageResource(R.drawable.ic_shorts_nav_you);
         }
+        updateNavSelection(mNavSelectedIndex);
     }
 
     @Override
@@ -418,10 +380,6 @@ public class MobileBrowseActivity extends MobileActivity {
     }
 
     private void handleBack() {
-        if (mSheetOverlay != null && mSheetOverlay.getVisibility() == View.VISIBLE) {
-            closeCreateSheet();
-            return;
-        }
         if (mSubpage) {
             int parent = mSubpageParentTab;
             mSubpage = false;
@@ -529,25 +487,27 @@ public class MobileBrowseActivity extends MobileActivity {
 
     /** Apply a one-shot tab/action request left by the player's bottom nav. */
     private void consumePlayerNavRequest() {
-        int tab = sPendingTab;
-        boolean create = sPendingCreate;
-        int subpageId = sPendingSubpageId;
-        String subpageTitle = sPendingSubpageTitle;
-        sPendingTab = -1;
-        sPendingCreate = false;
-        sPendingSubpageId = -1;
-        sPendingSubpageTitle = null;
-        if (tab != -1 && tab != mCurrentTab) {
-            applyTab(tab, true);
-        } else if (tab == TAB_SHORTS && tab == mCurrentTab) {
-            applyTab(tab, true); // reopen the Shorts feed in full-screen
+        PendingNav nav = sPendingNav;
+        if (nav == null) {
+            return;
         }
-        if (subpageId != -1 && subpageTitle != null) {
-            openSectionSubpage(subpageId, subpageTitle);
+        sPendingNav = null;
+        // Re-selecting Shorts must navigate again so the full-screen feed reopens.
+        if (nav.tab != -1 && (nav.tab != mCurrentTab || nav.tab == TAB_SHORTS)) {
+            applyTab(nav.tab, true);
         }
-        if (create) {
-            openCreateSheet();
+        if (nav.subpageId != -1 && nav.subpageTitle != null) {
+            openSectionSubpage(nav.subpageId, nav.subpageTitle);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        // Do not leave a request behind if the shell itself is closing.
+        if (isFinishing()) {
+            sPendingNav = null;
+        }
+        super.onDestroy();
     }
 
     @Override

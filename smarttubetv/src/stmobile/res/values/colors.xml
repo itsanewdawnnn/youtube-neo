@@ -26,6 +26,8 @@
     <color name="yn_chip_selected_text">#FFFFFFFF</color>
     <color name="yn_nav_selected">#FF0F0F0F</color>
     <color name="yn_nav_unselected">#FF606060</color>
+    <color name="yn_signin_button">#FF065FD4</color>
+    <color name="yn_signin_button_text">#FFFFFFFF</color>
 
     <color name="mobile_background">@color/brand_primary</color>
     <color name="mobile_surface">#FFF9F9F9</color>

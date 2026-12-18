@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class HQDialogController extends BasePlayerController {
+    public static boolean sSimplified = false;
     private static final String TAG = HQDialogController.class.getSimpleName();
     private static final int VIDEO_FORMATS_ID = 132;
     private static final int AUDIO_FORMATS_ID = 133;
@@ -49,11 +50,13 @@ public class HQDialogController extends BasePlayerController {
         addQualityCategories();
         addAudioLanguage();
         addPresetsCategory();
-        addVideoZoomCategory();
-        addNetworkEngine();
-        addVideoBufferCategory();
-        addAudioDelayCategory();
-        addPitchEffectCategory();
+        if (!sSimplified) {
+            addVideoZoomCategory();
+            addNetworkEngine();
+            addVideoBufferCategory();
+            addAudioDelayCategory();
+            addPitchEffectCategory();
+        }
         addSleepTimerCategory();
         //addBackgroundPlaybackCategory();
 

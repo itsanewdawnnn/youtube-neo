@@ -217,3 +217,75 @@ Build ulang setelah perbaikan E-38/E-39: `assembleStmobileDebug` **BUILD SUCCESS
 5. **Responsif & tablet:** landscape ponsel masih dikunci portrait untuk layar konten; layout tablet belum diuji.
 6. **Branding & rilis (E-09, E-10, E-11, E-14, E-28):** workflow F-Droid, ikon, dokumen, keystore, dan optimasi APK.
 7. **Pengujian (E-27):** belum ada instrumentation/UI test untuk navigasi baru; 182 unit test lama tetap lulus.
+
+---
+
+## 8. Batch 18 Desember 2026 — Background Audio-Only, Pengaturan Sederhana, UI Pemutar
+
+### 8.1 Background audio-only (tanpa PiP, tanpa Service/player baru)
+
+- **Engine:** `ExoPlayerController` menyimpan `DefaultTrackSelector` dan flag `mVideoTrackEnabled`.
+  `setVideoTrackEnabled(false)` memanggil `setParameters(buildUponParameters().setRendererDisabled(TrackSelectorManager.RENDERER_INDEX_VIDEO, true))`
+  sehingga renderer video dinonaktifkan pada player yang sama; parameter dan override track lain tetap
+  dipertahankan. `true` mengaktifkan kembali renderer video. Method idempotent (tidak memanggil
+  `setParameters` bila nilai sama) dan dipanggil ulang di `setTrackSelector`.
+- **Lifecycle:** `MobilePlaybackFragment.onStop()` memanggil `setVideoTrackEnabled(false)` dan
+  `onStart()` memanggil `setVideoTrackEnabled(true)`; keduanya dilewati saat PiP.
+  `PlaybackFragment.setVideoTrackEnabled` meneruskan ke controller. Tidak ada PiP, Service,
+  MediaSession, atau instance player baru.
+- **Bukti emulator (Small_Phone, API 28, x86; logcat):**
+  - Home ditekan saat video berjalan: `ExoPlayerController: Video track disabled (audio only)`
+    diikuti `onTracksChanged`; log `DefaultSabrChunkSource: Load media chunk: track=1` hanya untuk
+    audio (itag 140, `audio_fmt`), tidak ada permintaan track video setelah transisi.
+  - MediaSession tetap `state=3` (PLAYING) dan notifikasi media menampilkan judul serta kontrol
+    prev/pause/next.
+  - Kembali lewat notifikasi: `Video track enabled` → `onTracksChanged` → buffering singkat →
+    STATE_READY; posisi berlanjut (bukan restart), video tampil kembali.
+  - Kondisi pause: state tetap `state=2` saat Home dan setelah kembali (tidak auto-play).
+  - Rotasi saat pemutar terbuka: tidak ada crash/restart, posisi dan state PLAYING berlanjut.
+  - Toggle berulang hanya menghasilkan satu log enabled/disabled per transisi (idempotent).
+
+### 8.2 Pengaturan pemutar untuk pengguna awam
+
+- `HQDialogController.sSimplified` (statis, di-set `true` di `MobileApplication.onCreate`):
+  menyembunyikan kategori teknis (zoom, network engine, buffer, audio delay, pitch) dari Playback
+  Settings; kategori yang tampil di ponsel: Video formats, Audio formats, Audio language,
+  Video presets, Sleep timer. Kategori Auto Frame Rate tidak ditambahkan saat mode sederhana
+  (`AutoFrameRateController.addUiOptions`).
+- Sheet gerigi (`ModernPlayerChrome.openActionsSheet`) disusun ulang: Subtitles, Play videos
+  continuously, Video speed, Playback settings, More, Save offline, Play on TV, App settings.
+- Label `playback_settings` di-override menjadi "Playback settings".
+
+### 8.3 Tombol, ikon, navigasi, splash
+
+- Tombol Like/Dislike portrait memakai ikon + jumlah (bukan emoji teks), tint mengikuti state.
+- Tombol Create dihapus dari bottom nav shell dan pemutar; tersisa 4 item sama lebar
+  (Home, Shorts, Subscriptions, You). Ikon/string Create yang tidak terpakai dihapus.
+- Splash logo diubah dari kotak amber menjadi logo tabung merah dengan segitiga putih, sesuai
+  ikon launcher foreground.
+- Diuji visual: screenshot Home, pemutar portrait, kontrol pemutar, sheet gerigi, Playback
+  Settings, notifikasi media, splash cold start, dan rotasi.
+
+### 8.4 File yang disentuh batch ini
+
+- `common/.../exoplayer/controller/ExoPlayerController.java` — toggle renderer video.
+- `common/.../playback/controllers/HQDialogController.java` — flag `sSimplified`.
+- `common/.../playback/controllers/AutoFrameRateController.java` — lewati kategori AFR di mode sederhana.
+- `smarttubetv/src/main/.../ui/playback/PlaybackFragment.java` — delegasi `setVideoTrackEnabled`.
+- `smarttubetv/src/stmobile/.../ui/playback/MobilePlaybackFragment.java` — lifecycle audio-only,
+  hapus Create, tombol like/dislike.
+- `smarttubetv/src/stmobile/.../ui/browse/MobileBrowseActivity.java`, layout `mobile_browse_activity.xml`,
+  `fragment_playback.xml` — hapus Create, 4 item nav.
+- `smarttubetv/src/stmobile/.../ui/playback/ModernPlayerChrome.java` — sheet gerigi sederhana.
+- `smarttubetv/src/stmobile/.../ui/main/MobileApplication.java` — aktifkan mode sederhana.
+- `smarttubetv/src/stmobile/res/values/strings.xml`, `yn_styles.xml`, `drawable/splash_logo.xml`,
+  serta penghapusan ikon Create/Post/Live yang tidak terpakai.
+- `docs/UI_UX_DESIGN.md`, `docs/IMPLEMENTATION_STAGE.md`.
+
+### 8.5 Keterbatasan batch ini
+
+- Verifikasi audio aktual tidak bisa didengar di emulator headless (`-no-audio`); kesinambungan
+  audio diverifikasi dari log chunk audio, state MediaSession, dan posisi playback.
+- Kontrol lock screen dan perangkat fisik belum diuji terpisah pada batch ini.
+- Tombol Like/Dislike pada akun belum login memunculkan toast/permintaan sign-in; perubahan state
+  like terverifikasi dari sisi UI/kode, bukan pada akun yang login.

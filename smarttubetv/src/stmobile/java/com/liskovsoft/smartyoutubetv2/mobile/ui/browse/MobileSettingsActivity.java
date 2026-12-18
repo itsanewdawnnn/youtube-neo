@@ -62,7 +62,7 @@ public class MobileSettingsActivity extends MobileActivity {
     @Override
     protected void initTheme() {
         // Last setTheme of the super.onCreate chain, so translucency survives (see MobileAppDialogActivity).
-        setTheme(R.style.Theme_SmarterTube_Mobile_TranslucentPanel);
+        setTheme(R.style.Theme_YouTubeNeo_Mobile_TranslucentPanel);
     }
 
     @Override

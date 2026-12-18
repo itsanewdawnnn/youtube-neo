@@ -225,9 +225,24 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
             author = second != null ? second.toString() : null;
         }
         if (holder.style == STYLE_VIDEO && author != null && !author.isEmpty()) {
-            // Second line: "196K views • 2 wk ago" (the published time was missing on cards).
+            // Second line: prefer views/upload time over a channel handle ("@...").
             String stats = video.getSecondTitleAfterAuthor();
             if (stats != null) {
+                String[] parts = stats.split(Video.TERTIARY_TEXT_DELIM);
+                StringBuilder filtered = new StringBuilder();
+                for (String part : parts) {
+                    String trimmed = part.trim();
+                    if (trimmed.isEmpty() || trimmed.startsWith("@")) {
+                        continue;
+                    }
+                    if (filtered.length() > 0) {
+                        filtered.append(' ').append(Video.TERTIARY_TEXT_DELIM).append(' ');
+                    }
+                    filtered.append(trimmed);
+                }
+                if (filtered.length() > 0) {
+                    stats = filtered.toString();
+                }
                 author = author + "\n" + stats;
             }
         }
@@ -252,6 +267,15 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
                 .into(holder.thumb);
 
         bindAvatar(holder, video);
+
+        if (holder.more != null) {
+            if (holder.style == STYLE_VIDEO && mLongClick != null) {
+                holder.more.setVisibility(View.VISIBLE);
+                holder.more.setOnClickListener(v -> mLongClick.onVideo(video));
+            } else {
+                holder.more.setVisibility(View.GONE);
+            }
+        }
 
         holder.itemView.setOnClickListener(v -> {
             if (mClick != null) {
@@ -372,6 +396,7 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
         final TextView title;
         final TextView author;
         final ImageView avatar; // null on Shorts/playlist cards
+        final ImageView more; // only on the standard video card
         String avatarChannelId;
         ChannelAvatarLoader.Callback avatarCallback;
 
@@ -385,6 +410,7 @@ public class VideoCardAdapter extends RecyclerView.Adapter<VideoCardAdapter.View
             title = itemView.findViewById(R.id.card_title);
             author = itemView.findViewById(R.id.card_author);
             avatar = itemView.findViewById(R.id.card_avatar);
+            more = itemView.findViewById(R.id.card_more);
         }
     }
 }

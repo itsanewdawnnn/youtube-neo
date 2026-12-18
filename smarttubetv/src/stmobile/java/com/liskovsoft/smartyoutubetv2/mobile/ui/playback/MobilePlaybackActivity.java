@@ -1,5 +1,7 @@
 package com.liskovsoft.smartyoutubetv2.mobile.ui.playback;
 
+import android.app.ActivityManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
@@ -56,6 +58,26 @@ public class MobilePlaybackActivity extends PlaybackActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Belt-and-suspenders: the manifest's excludeFromRecents is sometimes ignored on certain
+        // ROMs, leaving a second "YouTube Neo" card in the overview for the player's own task.
+        // Ensure programmatically that the player task never appears in Recents (issue: duplicate
+        // entries). Reference: Android docs - ActivityManager.AppTask.setExcludeFromRecents().
+        try {
+            ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            if (am != null) {
+                for (ActivityManager.AppTask task : am.getAppTasks()) {
+                    ActivityManager.RecentTaskInfo info = task.getTaskInfo();
+                    if (info != null && info.baseIntent != null && info.baseIntent.getComponent() != null
+                            && MobilePlaybackActivity.class.getName().equals(
+                                    info.baseIntent.getComponent().getClassName())) {
+                        task.setExcludeFromRecents(true);
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+            // Best effort; the manifest flag remains the primary mechanism.
+        }
 
         Fragment fragment =
                 getSupportFragmentManager().findFragmentByTag(getString(R.string.playback_tag));

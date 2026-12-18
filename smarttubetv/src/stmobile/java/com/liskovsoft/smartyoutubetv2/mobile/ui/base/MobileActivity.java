@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.mobile.ui.prefs.MobileThemePrefs;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.core.content.ContextCompat;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 /**
@@ -174,6 +175,14 @@ public abstract class MobileActivity extends MotherActivity {
                 WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
         controller.setAppearanceLightStatusBars(light);
         controller.setAppearanceLightNavigationBars(light);
+
+        // Keep the system bars the same colour as the app background on themed screens so
+        // there is no black navigation bar (with invisible icons) in light mode.
+        if (hasThemedBarBackground()) {
+            int barColor = ContextCompat.getColor(this, R.color.mobile_background);
+            getWindow().setStatusBarColor(barColor);
+            getWindow().setNavigationBarColor(barColor);
+        }
     }
 
     /** False for screens whose system bars sit over video, which keeps the white icons. */
@@ -195,7 +204,7 @@ public abstract class MobileActivity extends MotherActivity {
 
     @Override
     protected void initTheme() {
-        setTheme(R.style.Theme_SmarterTube_Mobile);
+        setTheme(R.style.Theme_YouTubeNeo_Mobile);
     }
 
     protected void restoreRealDensity() {

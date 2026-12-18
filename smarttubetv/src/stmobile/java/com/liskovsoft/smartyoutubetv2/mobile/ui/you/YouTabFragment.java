@@ -73,27 +73,9 @@ public class YouTabFragment extends Fragment {
                 host().selectTab(MobileBrowseActivity.TAB_SUBSCRIPTIONS));
         view.findViewById(R.id.yn_row_settings).setOnClickListener(v ->
                 MobileSettingsActivity.start(requireContext(), false));
-        view.findViewById(R.id.yn_row_manage).setOnClickListener(v ->
-                AccountSettingsPresenter.instance(getContext()).show());
         view.findViewById(R.id.yn_row_about).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), MobileAboutActivity.class)));
 
-        view.findViewById(R.id.yn_row_music).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_MUSIC, R.string.yn_explore_music));
-        view.findViewById(R.id.yn_row_gaming).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_GAMING, R.string.yn_explore_gaming));
-        view.findViewById(R.id.yn_row_news).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_NEWS, R.string.yn_explore_news));
-        view.findViewById(R.id.yn_row_sports).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_SPORTS, R.string.yn_explore_sports));
-        view.findViewById(R.id.yn_row_live).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_LIVE, R.string.yn_explore_live));
-        view.findViewById(R.id.yn_row_trending).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_TRENDING, R.string.yn_explore_trending));
-        view.findViewById(R.id.yn_row_kids).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_KIDS_HOME, R.string.yn_explore_kids));
-        view.findViewById(R.id.yn_row_movies).setOnClickListener(v ->
-                openSection(MediaGroup.TYPE_MOVIES, R.string.yn_explore_movies));
 
         refreshAccount();
     }

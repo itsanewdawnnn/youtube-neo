@@ -55,6 +55,8 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     private VolumeBooster mVolumeBooster;
     private boolean mIsEnded;
     private Runnable mOnVideoLoaded;
+    private DefaultTrackSelector mTrackSelector;
+    private Boolean mVideoTrackEnabled;
 
     public ExoPlayerController(Context context, PlayerEventListener eventListener) {
         PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(context);
@@ -232,6 +234,8 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
         mTrackSelectorManager.release();
         mMediaSourceFactory.release();
         releasePlayer();
+        mTrackSelector = null;
+        mVideoTrackEnabled = null;
         mPlayerView = null;
         // Don't destroy it (needed inside the bridge)!
         //mEventListener = null;
@@ -253,6 +257,7 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
     
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelectorManager.setTrackSelector(trackSelector);
+        mTrackSelector = trackSelector;
 
         if (mContext != null && trackSelector != null && PlayerTweaksData.instance(mContext).isTunneledPlaybackEnabled()) {
             // Enable tunneling if supported by the current media and device configuration.
@@ -260,6 +265,27 @@ public class ExoPlayerController implements Player.EventListener, LiveStateProvi
                 trackSelector.setParameters(trackSelector.buildUponParameters().setTunnelingAudioSessionId(C.generateAudioSessionIdV21(mContext)));
             }
         }
+
+        applyVideoTrackEnabled();
+    }
+
+    public void setVideoTrackEnabled(boolean enabled) {
+        if (mVideoTrackEnabled != null && mVideoTrackEnabled == enabled) {
+            return;
+        }
+
+        mVideoTrackEnabled = enabled;
+        applyVideoTrackEnabled();
+    }
+
+    private void applyVideoTrackEnabled() {
+        if (mTrackSelector == null || mVideoTrackEnabled == null) {
+            return;
+        }
+
+        mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                .setRendererDisabled(TrackSelectorManager.RENDERER_INDEX_VIDEO, !mVideoTrackEnabled));
+        Log.d(TAG, "Video track " + (mVideoTrackEnabled ? "enabled" : "disabled (audio only)"));
     }
     
     public void setVideo(Video video) {

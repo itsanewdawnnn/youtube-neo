@@ -1,19 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Phone flavor theme. AppCompat (not Leanback) so touch widgets render correctly. -->
-    <style name="Theme.SmarterTube.Mobile" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.YouTubeNeo.Mobile" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorPrimaryDark">@color/brand_primary_dark</item>
         <item name="colorAccent">@color/brand_accent</item>
         <item name="android:windowBackground">@color/brand_primary</item>
         <item name="android:colorBackground">@color/brand_primary</item>
+        <item name="android:statusBarColor">@color/mobile_background</item>
+        <item name="android:navigationBarColor">@color/mobile_background</item>
         <item name="colorBackgroundFloating">@color/mobile_dialog_background</item>
     </style>
 
     <!-- Splash for pre-API-31 devices: the launcher activity opens with this theme so the
          first frame is the brand background + centered logo instead of a white flash.
          API-31+ uses the SplashScreen API (see values-v31/themes.xml). -->
-    <style name="Theme.SmarterTube.Splash" parent="Theme.SmarterTube.Mobile">
+    <style name="Theme.YouTubeNeo.Splash" parent="Theme.YouTubeNeo.Mobile">
         <item name="android:windowBackground">@drawable/splash_window_background</item>
     </style>
 
@@ -29,7 +31,7 @@
          transparent window above the strip to show the playing video. MobileActivity.initTheme()
          keeps windowBackground opaque for non-panel use; in panel mode the activity re-applies this
          theme to restore the transparent windowBackground (which CAN change at runtime). -->
-    <style name="Theme.SmarterTube.Mobile.TranslucentPanel">
+    <style name="Theme.YouTubeNeo.Mobile.TranslucentPanel">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>

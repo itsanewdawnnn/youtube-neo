@@ -41,17 +41,11 @@ public class MobileAboutActivity extends AppCompatActivity {
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
 
-        findViewById(R.id.link_upstream).setOnClickListener(v ->
-                openUrl(getString(R.string.mobile_about_url_upstream)));
         findViewById(R.id.link_star).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_fork)));
         findViewById(R.id.link_share).setOnClickListener(v -> shareApp());
         findViewById(R.id.link_report).setOnClickListener(v ->
                 openUrl(getString(R.string.mobile_about_url_report)));
-        findViewById(R.id.link_telegram).setOnClickListener(v ->
-                openUrl(getString(R.string.mobile_about_url_telegram)));
-        findViewById(R.id.link_discord).setOnClickListener(v ->
-                openUrl(getString(R.string.mobile_about_url_discord)));
 
         findViewById(R.id.btn_check_updates).setOnClickListener(v -> checkForUpdates());
     }

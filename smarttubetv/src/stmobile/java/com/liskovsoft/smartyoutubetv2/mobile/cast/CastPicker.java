@@ -48,6 +48,23 @@ public final class CastPicker {
         new Picker(activity, videoId, title, positionMs, onCasting).open();
     }
 
+    /**
+     * Top-bar Cast button: open the TV picker without sending a video (the remote screen then
+     * controls whatever the TV is playing). If already connected, open the remote screen.
+     */
+    public static void connect(Activity activity) {
+        CastController cast = CastController.instance(activity);
+        if (cast.isConnected()) {
+            CastRemoteActivity.start(activity);
+            return;
+        }
+        if (!CastController.isAvailable(activity)) {
+            Toast.makeText(activity, R.string.mobile_cast_unavailable, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new Picker(activity, null, null, 0, () -> {}).open();
+    }
+
     private static final class Picker {
         private final Activity mActivity;
         /** The playback activity's theme is not AppCompat, so every view/dialog here uses the app's AppCompat theme. */
@@ -67,7 +84,7 @@ public final class CastPicker {
 
         Picker(Activity activity, String videoId, String title, long positionMs, Runnable onCasting) {
             mActivity = activity;
-            mUi = new ContextThemeWrapper(activity, R.style.Theme_SmarterTube_Mobile);
+            mUi = new ContextThemeWrapper(activity, R.style.Theme_YouTubeNeo_Mobile);
             mVideoId = videoId;
             mTitle = title;
             mPositionMs = positionMs;

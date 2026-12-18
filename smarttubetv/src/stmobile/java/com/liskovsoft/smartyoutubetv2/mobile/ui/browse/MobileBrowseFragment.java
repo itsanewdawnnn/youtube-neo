@@ -142,11 +142,22 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
             return;
         }
         mOpenShortsOnLoad = false;
-        // Same path as a Shorts card tap, so suggestions/queue are set up as usual.
-        if (!mPresenter.isMultiGridChannelUploadsSection()) {
-            mPresenter.onVideoItemSelected(first);
+        openVideo(first);
+    }
+
+    /** Open a video card: same path for a tap and for the Shorts-tab auto-open. */
+    private void openVideo(Video video) {
+        if (mPresenter == null || video == null) {
+            return;
         }
-        mPresenter.onVideoItemClicked(first);
+        // On the "Channels" multi-grid section, onVideoItemSelected mirrors the TV
+        // two-pane behavior: it replaces the grid with the tapped channel's uploads.
+        // The phone has a single grid, so skip the selection step here;
+        // onVideoItemClicked still opens the channel page.
+        if (!mPresenter.isMultiGridChannelUploadsSection()) {
+            mPresenter.onVideoItemSelected(video);
+        }
+        mPresenter.onVideoItemClicked(video);
     }
 
     /**
@@ -360,13 +371,17 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
             return;
         }
         // CategoryEmptyError's message is a raw stack trace; say what's wrong when offline.
+        boolean subscriptions = mSelectedSectionId == MediaGroup.TYPE_SUBSCRIPTIONS;
         if (data instanceof CategoryEmptyError && Utils.isOffline(getContext())) {
             mEmptyMessage.setText(R.string.mobile_net_offline);
+        } else if (subscriptions) {
+            // YouTube-style signed-out Subscriptions prompt instead of upstream's Library text.
+            mEmptyMessage.setText(R.string.yn_subs_sign_in_prompt);
         } else {
             mEmptyMessage.setText(data != null ? data.getMessage() : "");
         }
         if (data != null && data.getActionText() != null) {
-            mEmptyButton.setText(data.getActionText());
+            mEmptyButton.setText(subscriptions ? getString(R.string.yn_sign_in) : data.getActionText());
             mEmptyButton.setOnClickListener(v -> data.onAction());
             mEmptyButton.setVisibility(View.VISIBLE);
         } else {
@@ -478,19 +493,7 @@ public class MobileBrowseFragment extends Fragment implements BrowseView {
         }
     }
 
-    private final VideoCardAdapter.OnVideoAction mVideoClick = video -> {
-        if (mPresenter == null) {
-            return;
-        }
-        // On the "Channels" multi-grid section, onVideoItemSelected mirrors the TV
-        // two-pane behavior: it replaces the grid with the tapped channel's uploads.
-        // The phone has a single grid, so skip the selection step here;
-        // onVideoItemClicked still opens the channel page.
-        if (!mPresenter.isMultiGridChannelUploadsSection()) {
-            mPresenter.onVideoItemSelected(video);
-        }
-        mPresenter.onVideoItemClicked(video);
-    };
+    private final VideoCardAdapter.OnVideoAction mVideoClick = this::openVideo;
 
     private final VideoCardAdapter.OnVideoAction mVideoLongClick = video -> {
         if (mPresenter != null) {

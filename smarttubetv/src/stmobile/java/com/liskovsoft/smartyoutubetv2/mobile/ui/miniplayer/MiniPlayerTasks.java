@@ -62,7 +62,9 @@ public final class MiniPlayerTasks {
 
     /** Expand: bring the (parked) player to the front; it animates itself in. */
     public static void expandPlayer(Context context) {
-        Intent intent = new Intent(context, MobilePlaybackActivity.class).putExtra(EXTRA_EXPAND, true);
+        Intent intent = new Intent(context, MobilePlaybackActivity.class)
+                .putExtra(EXTRA_EXPAND, true)
+                .addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         context.startActivity(intent);
     }
 

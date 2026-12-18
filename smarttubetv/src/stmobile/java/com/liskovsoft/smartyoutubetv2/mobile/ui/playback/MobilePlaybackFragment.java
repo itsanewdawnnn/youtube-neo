@@ -129,8 +129,12 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     private TextView mShortsTitleView;
     private TextView mShortsChannelView;
     // Portrait meta-block like/dislike buttons (TextViews showing thumb + count) and channel avatar.
-    private TextView mPortraitLikeBtn;
-    private TextView mPortraitDislikeBtn;
+    private View mPortraitLikeBtn;
+    private View mPortraitDislikeBtn;
+    private ImageView mPortraitLikeIcon;
+    private ImageView mPortraitDislikeIcon;
+    private TextView mPortraitLikeCount;
+    private TextView mPortraitDislikeCount;
     private TextView mPortraitSubscribeBtn;
     private ImageView mPortraitAvatarView;
     // Independent metadata fetch for the avatar — must NOT use the shared
@@ -270,6 +274,17 @@ public class MobilePlaybackFragment extends PlaybackFragment {
     public void onStart() {
         super.onStart();
         mNetworkResume.start();
+        if (!isInPIPMode()) {
+            setVideoTrackEnabled(true);
+        }
+    }
+
+    @Override
+    public void onStop() {
+        super.onStop();
+        if (!isInPIPMode()) {
+            setVideoTrackEnabled(false);
+        }
     }
 
     @Override
@@ -649,13 +664,11 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         mViewsView.setText(extractViews(video));
         // The stats line under the title carries views now (YouTube parity).
         mViewsView.setVisibility(View.GONE);
-        if (mPortraitLikeBtn != null) {
-            mPortraitLikeBtn.setText(video.likeCount != null
-                    ? Helpers.THUMB_UP + " " + video.likeCount : Helpers.THUMB_UP);
+        if (mPortraitLikeCount != null) {
+            mPortraitLikeCount.setText(video.likeCount != null ? video.likeCount : "");
         }
-        if (mPortraitDislikeBtn != null) {
-            mPortraitDislikeBtn.setText(video.dislikeCount != null
-                    ? Helpers.THUMB_DOWN + " " + video.dislikeCount : Helpers.THUMB_DOWN);
+        if (mPortraitDislikeCount != null) {
+            mPortraitDislikeCount.setText(video.dislikeCount != null ? video.dislikeCount : "");
         }
 
         bindShortsChrome(video);
@@ -734,8 +747,8 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         boolean disliked = getButtonState(R.id.action_thumbs_down) == PlayerUI.BUTTON_ON;
         if (mShortsLikeBtn    != null) tintRailButton(mShortsLikeBtn,    liked);
         if (mShortsDislikeBtn != null) tintRailButton(mShortsDislikeBtn, disliked);
-        tintPortraitButton(mPortraitLikeBtn,    liked);
-        tintPortraitButton(mPortraitDislikeBtn, disliked);
+        tintPortraitIcon(mPortraitLikeIcon,    liked);
+        tintPortraitIcon(mPortraitDislikeIcon, disliked);
         syncPortraitSubscribe(getButtonState(R.id.action_subscribe) == PlayerUI.BUTTON_ON);
     }
 
@@ -747,8 +760,8 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         updateBellButton(PlaybackPresenter.instance(getContext()).getVideo());
     }
 
-    private void tintPortraitButton(TextView btn, boolean active) {
-        if (btn != null) btn.setTextColor(active ? SHORTS_ACTIVE_TINT : 0xFFAAAAAA);
+    private void tintPortraitIcon(ImageView icon, boolean active) {
+        if (icon != null) icon.setColorFilter(active ? SHORTS_ACTIVE_TINT : 0xFFAAAAAA);
     }
 
     private void tintRailButton(ImageView btn, boolean active) {
@@ -770,10 +783,10 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         boolean active = buttonState == PlayerUI.BUTTON_ON;
         if (buttonId == R.id.action_thumbs_up) {
             if (mShortsLikeBtn    != null) tintRailButton(mShortsLikeBtn,    active);
-            tintPortraitButton(mPortraitLikeBtn, active);
+            tintPortraitIcon(mPortraitLikeIcon, active);
         } else if (buttonId == R.id.action_thumbs_down) {
             if (mShortsDislikeBtn    != null) tintRailButton(mShortsDislikeBtn,    active);
-            tintPortraitButton(mPortraitDislikeBtn, active);
+            tintPortraitIcon(mPortraitDislikeIcon, active);
         } else if (buttonId == R.id.action_subscribe) {
             syncPortraitSubscribe(active);
         }
@@ -2018,16 +2031,8 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         requireActivity().onBackPressed();
     }
 
-    /** Ask the shell to open the Create sheet over Home, then close the player. */
-    private void leavePlayerToCreate() {
-        MobileBrowseActivity.requestTab(MobileBrowseActivity.TAB_HOME);
-        MobileBrowseActivity.requestCreateSheet();
-        requireActivity().onBackPressed();
-    }
-
-    /** Ask the shell to open a section subpage under the You tab, then close the player. */
+    /** Ask the shell to open a section subpage under You, then close the player. */
     private void leavePlayerToSubpage(int sectionId, int titleRes) {
-        MobileBrowseActivity.requestTab(MobileBrowseActivity.TAB_YOU);
         MobileBrowseActivity.requestSubpage(sectionId, getString(titleRes));
         requireActivity().onBackPressed();
     }
@@ -2038,12 +2043,11 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         int selected = ContextCompat.getColor(requireContext(), R.color.yn_nav_selected);
         int unselected = ContextCompat.getColor(requireContext(), R.color.yn_nav_unselected);
         int[] icons = {R.id.shorts_nav_home_icon, R.id.shorts_nav_shorts_icon,
-                R.id.shorts_nav_create_icon, R.id.shorts_nav_subs_icon, R.id.shorts_nav_you_icon};
+                R.id.shorts_nav_subs_icon, R.id.shorts_nav_you_icon};
         int[] labels = {R.id.shorts_nav_home_label, R.id.shorts_nav_shorts_label,
-                R.id.shorts_nav_create_label, R.id.shorts_nav_subs_label, R.id.shorts_nav_you_label};
+                R.id.shorts_nav_subs_label, R.id.shorts_nav_you_label};
         for (int i = 0; i < icons.length; i++) {
-            // Item 2 is Create: always primary (white), like the shell's centre button.
-            int color = (i == 2) ? selected : ((isShorts && i == 1) ? selected : unselected);
+            int color = (isShorts && i == 1) ? selected : unselected;
             ImageView icon = mShortsNavBar.findViewById(icons[i]);
             TextView label = mShortsNavBar.findViewById(labels[i]);
             if (icon != null) icon.setColorFilter(color);
@@ -2679,6 +2683,10 @@ public class MobilePlaybackFragment extends PlaybackFragment {
         mPortraitAvatarView = activity.findViewById(R.id.mobile_video_channel_avatar);
         mPortraitLikeBtn = activity.findViewById(R.id.mobile_video_like_btn);
         mPortraitDislikeBtn = activity.findViewById(R.id.mobile_video_dislike_btn);
+        mPortraitLikeIcon = activity.findViewById(R.id.mobile_video_like_icon);
+        mPortraitDislikeIcon = activity.findViewById(R.id.mobile_video_dislike_icon);
+        mPortraitLikeCount = activity.findViewById(R.id.mobile_video_like_count);
+        mPortraitDislikeCount = activity.findViewById(R.id.mobile_video_dislike_count);
         if (mPortraitLikeBtn != null) {
             mPortraitLikeBtn.setOnClickListener(v ->
                     PlaybackPresenter.instance(getContext())
@@ -2800,8 +2808,6 @@ public class MobilePlaybackFragment extends PlaybackFragment {
                 }
                 leavePlayerToTab(MobileBrowseActivity.TAB_SHORTS);
             });
-            mShortsNavBar.findViewById(R.id.shorts_nav_create).setOnClickListener(v ->
-                    leavePlayerToCreate());
             mShortsNavBar.findViewById(R.id.shorts_nav_subscriptions).setOnClickListener(v ->
                     leavePlayerToTab(MobileBrowseActivity.TAB_SUBSCRIPTIONS));
             mShortsNavBar.findViewById(R.id.shorts_nav_you).setOnClickListener(v -> {

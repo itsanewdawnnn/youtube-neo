@@ -28,7 +28,10 @@
                 android:id="@+id/yn_you_avatar"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
-                android:src="@drawable/mobile_avatar_placeholder"
+                android:background="@drawable/mobile_avatar_placeholder"
+                android:padding="12dp"
+                android:src="@drawable/ic_shorts_nav_you"
+                android:tint="@color/mobile_text_secondary"
                 android:contentDescription="@null" />
 
             <LinearLayout
@@ -133,13 +136,6 @@
             <ImageView style="@style/YnMenuRowChevron" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/yn_row_manage"
-            style="@style/YnMenuRow">
-            <ImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_shorts_nav_you" />
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_manage_accounts" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/yn_row_about"
@@ -149,51 +145,5 @@
             <ImageView style="@style/YnMenuRowChevron" />
         </LinearLayout>
 
-        <View style="@style/YnDivider" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:paddingTop="14dp"
-            android:paddingBottom="4dp"
-            android:text="@string/yn_you_explore"
-            android:textColor="@color/mobile_text_secondary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
-        <LinearLayout android:id="@+id/yn_row_music" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_music" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_gaming" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_gaming" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_news" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_news" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_sports" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_sports" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_live" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_live" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_trending" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_trending" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_kids" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_kids" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/yn_row_movies" style="@style/YnMenuRow">
-            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_explore_movies" />
-            <ImageView style="@style/YnMenuRowChevron" />
-        </LinearLayout>
     </LinearLayout>
 </ScrollView>

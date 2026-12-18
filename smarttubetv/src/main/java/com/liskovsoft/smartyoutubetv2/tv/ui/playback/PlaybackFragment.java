@@ -1083,6 +1083,12 @@ public class PlaybackFragment extends SeekModePlaybackFragment implements Playba
         return mIsEngineBlocked;
     }
 
+    public void setVideoTrackEnabled(boolean enabled) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVideoTrackEnabled(enabled);
+        }
+    }
+
     @Override
     public boolean isInPIPMode() {
         PlaybackActivity playbackActivity = (PlaybackActivity) getActivity();

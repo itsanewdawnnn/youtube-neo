@@ -350,10 +350,23 @@ public final class Video {
             if (split.length <= 1) {
                 result = secondTitle;
             } else {
-                // First part may be a special label (4K, Stream, New etc)
-                // Two cases to detect label: 1) Description is long (4 items); 2) First item of info is too short (2 letters)
-                //result = split.length < 4 && split[0].trim().length() > 2 ? split[0] : split[1];
-                result = split.length < 4 ? split[0] : split[1];
+                // First part may be a special label (4K, Stream, New etc) OR a channel handle (@...).
+                // A handle is never the author we want; skip leading handles and badge-like first items.
+                boolean hasHandle = false;
+                for (String s : split) {
+                    if (s.trim().startsWith("@")) {
+                        hasHandle = true;
+                        break;
+                    }
+                }
+                int authorIdx = (split.length < 4 || hasHandle) ? 0 : 1;
+                while (authorIdx < split.length && split[authorIdx].trim().startsWith("@")) {
+                    authorIdx++;
+                }
+                if (authorIdx >= split.length) {
+                    authorIdx = 0;
+                }
+                result = split[authorIdx];
             }
         }
 
@@ -372,7 +385,20 @@ public final class Video {
         }
 
         String[] split = second.toString().replace(TERTIARY_TEXT_DELIM + " LIVE", "").split(TERTIARY_TEXT_DELIM);
-        int authorIdx = split.length < 4 ? 0 : 1;
+        boolean hasHandle = false;
+        for (String s : split) {
+            if (s.trim().startsWith("@")) {
+                hasHandle = true;
+                break;
+            }
+        }
+        int authorIdx = (split.length < 4 || hasHandle) ? 0 : 1;
+        while (authorIdx < split.length && split[authorIdx].trim().startsWith("@")) {
+            authorIdx++;
+        }
+        if (authorIdx >= split.length) {
+            authorIdx = 0;
+        }
         if (split.length <= 1 || split.length <= authorIdx + 1) {
             return null;
         }

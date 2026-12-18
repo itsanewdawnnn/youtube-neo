@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Canonical SmarterTube mark: an amber rounded "tube" tile with the play triangle
-     knocked out as negative space (evenOdd). Shared shape for splash, launcher
-     foreground, and in-app branding (About screen + drawer header) so they stay in
-     sync. The cut-out shows whatever sits behind it, so it reads on dark or light. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:width="35dp"
+    android:height="18dp"
+    android:viewportWidth="35"
+    android:viewportHeight="18">
     <path
-        android:fillColor="#FFB300"
-        android:fillType="evenOdd"
-        android:pathData="M38,22 L70,22 Q86,22 86,38 L86,70 Q86,86 70,86 L38,86 Q22,86 22,70 L22,38 Q22,22 38,22 Z M44,40 L44,68 L68,54 Z" />
+        android:fillColor="#FFFF0000"
+        android:pathData="M4,2 H31 Q33,2 33,4 V14 Q33,16 31,16 H4 Q2,16 2,14 V4 Q2,2 4,2 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M13,5 L13,13 L21,9 Z" />
 </vector>

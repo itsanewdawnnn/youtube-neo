@@ -4,7 +4,7 @@
          dependency needed). The system shows windowSplashScreenAnimatedIcon on
          windowSplashScreenBackground while the activity inflates, then transitions
          to the activity's normal theme. -->
-    <style name="Theme.SmarterTube.Splash" parent="Theme.SmarterTube.Mobile">
+    <style name="Theme.YouTubeNeo.Splash" parent="Theme.YouTubeNeo.Mobile">
         <item name="android:windowSplashScreenBackground">@color/brand_primary</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_logo</item>
     </style>

@@ -47,7 +47,7 @@
 
             <ImageView
                 android:layout_width="84dp"
-                android:layout_height="84dp"
+                android:layout_height="42dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginBottom="12dp"
                 android:src="@drawable/ic_brand_logo"
@@ -104,17 +104,6 @@
                 android:lineSpacingMultiplier="1.2" />
 
             <TextView
-                android:id="@+id/link_upstream"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:padding="12dp"
-                android:text="@string/mobile_about_link_upstream"
-                android:textColor="@color/brand_accent"
-                android:textSize="15sp"
-                android:background="?android:attr/selectableItemBackground" />
-
-            <TextView
                 android:id="@+id/link_star"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -144,25 +133,6 @@
                 android:textSize="15sp"
                 android:background="?android:attr/selectableItemBackground" />
 
-            <TextView
-                android:id="@+id/link_telegram"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:text="@string/mobile_about_link_telegram"
-                android:textColor="@color/brand_accent"
-                android:textSize="15sp"
-                android:background="?android:attr/selectableItemBackground" />
-
-            <TextView
-                android:id="@+id/link_discord"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="12dp"
-                android:text="@string/mobile_about_link_discord"
-                android:textColor="@color/brand_accent"
-                android:textSize="15sp"
-                android:background="?android:attr/selectableItemBackground" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

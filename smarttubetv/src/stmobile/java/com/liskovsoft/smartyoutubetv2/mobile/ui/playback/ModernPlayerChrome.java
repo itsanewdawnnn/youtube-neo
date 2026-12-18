@@ -439,15 +439,30 @@ final class ModernPlayerChrome {
         if (audioTrackChoices().size() > 1) { // dubbed / multi-language audio only
             actions.add(new Action(R.id.action_mobile_audio_track, mActivity.getString(R.string.mobile_player_audio_track)));
         }
+        Action playbackSettings = null;
         List<Action> more = new ArrayList<>();
         for (Action action : rowActions()) {
-            // AFR is a TV feature; the video actions have the landscape "..." button (portrait: the panel).
             if (isOnScreen(action) || action.getId() == R.id.action_afr || isVideoAction(action)) {
                 continue;
             }
-            (isRarelyUsed(action) ? more : actions).add(action);
+            if (action.getId() == R.id.lb_control_high_quality) {
+                playbackSettings = action;
+            } else if (isEverydaySetting(action)) {
+                actions.add(action);
+            } else {
+                more.add(action);
+            }
         }
-        // Like YouTube's sheet: the everyday settings first, the rest one level down.
+        if (playbackSettings == null && findAction(R.id.lb_control_high_quality) == null) {
+            playbackSettings = new Action(R.id.lb_control_high_quality,
+                    mActivity.getString(R.string.playback_settings));
+        }
+        if (playbackSettings != null) {
+            if (playbackSettings.getIcon() == null) {
+                playbackSettings.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_settings));
+            }
+            actions.add(playbackSettings);
+        }
         if (!more.isEmpty()) {
             Action moreRow = new Action(R.id.action_mobile_more, mActivity.getString(R.string.mobile_player_more));
             moreRow.setIcon(ContextCompat.getDrawable(mActivity, R.drawable.ic_modern_more));
@@ -645,12 +660,9 @@ final class ModernPlayerChrome {
         return id == R.id.action_subscribe || id == R.id.action_playback_queue || id == R.id.action_info;
     }
 
-    /** Actions that go behind the sheet's "More" row. */
-    private static boolean isRarelyUsed(Action action) {
+    private static boolean isEverydaySetting(Action action) {
         long id = action.getId();
-        return id == R.id.action_video_zoom || id == R.id.action_seek_interval || id == R.id.action_sound_off
-                || id == R.id.action_screen_dimming || id == R.id.action_pip || id == R.id.action_rotate
-                || id == R.id.action_flip || id == R.id.action_video_stats || id == R.id.action_search;
+        return id == R.id.action_video_speed || id == R.id.action_repeat;
     }
 
     // ---- Actions -------------------------------------------------------------------------------
@@ -801,6 +813,11 @@ final class ModernPlayerChrome {
                 }
                 if (action.getId() == R.id.action_mobile_play_on_tv) {
                     mHost.playOnTv();
+                    return;
+                }
+                if (action.getId() == R.id.lb_control_high_quality) {
+                    closeSheet();
+                    clickAction(R.id.lb_control_high_quality);
                     return;
                 }
                 VideoPlayerGlue glue = mHost.glue();

@@ -48,7 +48,7 @@ public class MobileAppDialogActivity extends MobileActivity {
     @Override
     protected void initTheme() {
         if (mPanelMode || mSheetMode) {
-            setTheme(R.style.Theme_SmarterTube_Mobile_TranslucentPanel);
+            setTheme(R.style.Theme_YouTubeNeo_Mobile_TranslucentPanel);
         } else {
             super.initTheme();
         }

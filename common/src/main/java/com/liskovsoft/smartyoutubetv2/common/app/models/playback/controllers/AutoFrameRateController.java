@@ -236,7 +236,7 @@ public class AutoFrameRateController extends BasePlayerController implements Aut
 
     // Avoid nested dialogs. They have problems with timings. So player controls may hide without user interaction.
     private void addUiOptions() {
-        if (mAutoFrameRateHelper.isSupported() && getContext() != null) {
+        if (mAutoFrameRateHelper.isSupported() && getContext() != null && !HQDialogController.sSimplified) {
             OptionCategory afrCategory = createAutoFrameRateCategory(
                     getContext(), PlayerData.instance(getContext()),
                     () -> {}, this::onResolutionSwitchClick, this::onFpsCorrectionClick, this::onDoubleRefreshRateClick, this::onSkip24RateClick);

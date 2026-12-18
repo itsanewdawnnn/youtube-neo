@@ -75,6 +75,8 @@ public class MobileSearchFragment extends Fragment implements SearchView {
     private boolean mSearchSubmitted;
     private boolean mSuppressWatcher;
     private boolean mFragmentCreated = true;
+    private View mClearButton;
+    private View mVoiceButton;
 
     @Nullable
     @Override
@@ -99,14 +101,17 @@ public class MobileSearchFragment extends Fragment implements SearchView {
                 getActivity().finish();
             }
         });
-        view.findViewById(R.id.btn_clear).setOnClickListener(v -> mSearchInput.setText(""));
+        mClearButton = view.findViewById(R.id.btn_clear);
+        mVoiceButton = view.findViewById(R.id.btn_voice);
+        mClearButton.setOnClickListener(v -> mSearchInput.setText(""));
         mFilterButton = view.findViewById(R.id.btn_filter);
         mFilterButton.setOnClickListener(v -> {
             if (mPresenter != null) {
                 mPresenter.onSearchSettingsClicked();
             }
         });
-        view.findViewById(R.id.btn_voice).setOnClickListener(v -> startVoiceRecognition());
+        mVoiceButton.setOnClickListener(v -> startVoiceRecognition());
+        updateClearButton(0);
 
         int span = getResources().getInteger(R.integer.mobile_feed_span);
         int cardWidth = getResources().getDisplayMetrics().widthPixels / span;
@@ -342,6 +347,16 @@ public class MobileSearchFragment extends Fragment implements SearchView {
 
     // Filters (type/duration/date/sort) apply to submitted searches, so only offer them once
     // results exist for a non-empty query.
+    /** YouTube-style search field: mic when empty, clear (X) while there is text. */
+    private void updateClearButton(int length) {
+        if (mClearButton != null) {
+            mClearButton.setVisibility(length > 0 ? View.VISIBLE : View.GONE);
+        }
+        if (mVoiceButton != null) {
+            mVoiceButton.setVisibility(length > 0 ? View.GONE : View.VISIBLE);
+        }
+    }
+
     private void updateFilterButton() {
         if (mFilterButton != null) {
             mFilterButton.setVisibility(
@@ -405,6 +420,7 @@ public class MobileSearchFragment extends Fragment implements SearchView {
                 return;
             }
             updateFilterButton();
+            updateClearButton(s.length());
             if (s.length() == 0) {
                 // Cleared box: show recent searches again (empty when history is disabled).
                 mWantSuggestions = true;

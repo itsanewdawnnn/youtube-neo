@@ -52,10 +52,10 @@
     <string name="mobile_update_downloading">Downloading update… the installer will open when it\'s ready.</string>
     <string name="mobile_whats_new_title">What\'s new in %1$s</string>
     <string name="mobile_whats_new_full_notes">Release notes</string>
-    <string name="mobile_update_notice">SmarterTube %1$s is available</string>
+    <string name="mobile_update_notice">YouTube Neo %1$s is available</string>
     <string name="mobile_update_notice_view">View</string>
     <string name="mobile_update_details_title">Update available: %1$s</string>
-    <string name="mobile_update_details_no_notes">A newer version of SmarterTube is available.</string>
+    <string name="mobile_update_details_no_notes">A newer version of YouTube Neo is available.</string>
     <string name="mobile_update_later">Later</string>
     <string name="mobile_about_url_releases" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/releases</string>
     <!-- GitHub releases LIST endpoint (not /releases/latest, which hides prereleases/betas). -->
@@ -90,6 +90,7 @@
     <string name="mobile_player_collapse">Close player</string>
     <string name="mobile_player_captions">Captions</string>
     <string name="mobile_player_settings">Player settings</string>
+    <string name="playback_settings">Playback settings</string>
     <string name="mobile_player_audio_track">Audio track</string>
     <string name="mobile_app_settings">App settings</string>
     <string name="mobile_player_fullscreen">Full screen</string>
@@ -141,7 +142,7 @@
     <string name="mobile_notifications_option_off">Off</string>
     <string name="mobile_notifications_channel_name">New uploads</string>
     <string name="mobile_notifications_prompt_title">Get notified about new uploads?</string>
-    <string name="mobile_notifications_prompt_message">SmarterTube can check your subscriptions in the background and notify you when a channel you follow uploads. You can change this later in Settings → Upload notifications.</string>
+    <string name="mobile_notifications_prompt_message">YouTube Neo can check your subscriptions in the background and notify you when a channel you follow uploads. You can change this later in Settings → Upload notifications.</string>
     <string name="mobile_notifications_prompt_yes">Turn on</string>
     <string name="mobile_notifications_prompt_no">Not now</string>
     <string name="mobile_uploads_summary_title">New uploads</string>
@@ -156,12 +157,12 @@
     <!-- Base URL of the fork's stats Worker (stats-worker/ in the repo). Empty = feature dormant. -->
     <string name="mobile_stats_endpoint" translatable="false"></string>
     <string name="mobile_stats_title">Anonymous stats</string>
-    <string name="mobile_stats_prompt_title">Help improve SmarterTube?</string>
-    <string name="mobile_stats_details">SmarterTube can send the developer:\n\n• an anonymous \"app was used today\" count, at most once a day\n• crash reports (code locations only)\n\nEach includes just the app version and Android version, plus a coarse label for how you installed the app (for example F-Droid, Obtainium or a downloaded APK). Crash reports also include the phone model.\n\nNever sent: your account, videos, channels, searches or any ID that could identify you.\n\nYou can change this any time in Settings → Anonymous stats.</string>
+    <string name="mobile_stats_prompt_title">Help improve YouTube Neo?</string>
+    <string name="mobile_stats_details">YouTube Neo can send the developer:\n\n• an anonymous \"app was used today\" count, at most once a day\n• crash reports (code locations only)\n\nEach includes just the app version and Android version, plus a coarse label for how you installed the app (for example F-Droid, Obtainium or a downloaded APK). Crash reports also include the phone model.\n\nNever sent: your account, videos, channels, searches or any ID that could identify you.\n\nYou can change this any time in Settings → Anonymous stats.</string>
     <string name="mobile_stats_prompt_yes">Sure</string>
     <string name="mobile_stats_prompt_no">No thanks</string>
     <string name="mobile_stats_whats_sent">What\'s sent?</string>
-    <string name="mobile_stats_crash_title">SmarterTube crashed last time</string>
+    <string name="mobile_stats_crash_title">YouTube Neo crashed last time</string>
     <string name="mobile_stats_crash_message">Send an anonymous crash report? It contains only code locations, the app and Android versions and the phone model — no account, video or search data.</string>
     <string name="mobile_stats_crash_send">Send</string>
     <string name="mobile_stats_crash_discard">Don\'t send</string>
@@ -263,16 +264,11 @@
     <string name="yn_back">Back</string>
     <string name="yn_tab_home">Home</string>
     <string name="yn_tab_shorts">Shorts</string>
-    <string name="yn_tab_create">Create</string>
     <string name="yn_tab_subscriptions">Subscriptions</string>
     <string name="yn_tab_you">You</string>
-    <string name="yn_create_title">Create</string>
-    <string name="yn_create_upload">Upload a video</string>
-    <string name="yn_create_live">Go live</string>
-    <string name="yn_create_post">Create a post</string>
-    <string name="yn_create_short">Create a Short</string>
-    <string name="yn_create_note">Not available yet. YouTube Neo uses the SmarterTube engine, which has no upload, live or post API. Use the official YouTube app to publish content.</string>
-    <string name="yn_create_unavailable">Not available yet: the app engine has no upload, live or post support.</string>
+    <string name="yn_sign_in">Sign in</string>
+    <string name="yn_more">More options</string>
+    <string name="yn_subs_sign_in_prompt">Sign in to see updates from your favorite YouTube channels</string>
     <string name="yn_you_signed_out">Not signed in</string>
     <string name="yn_you_sign_in_prompt">Sign in to YouTube</string>
     <string name="yn_you_history">History</string>

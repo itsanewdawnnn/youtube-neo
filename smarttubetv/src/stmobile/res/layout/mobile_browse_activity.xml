@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     YouTube Neo root shell: top app bar + tab content + bottom navigation
-    (Home, Shorts, Create, Subscriptions, You). See docs/UI_UX_DESIGN.md §4.1.
+    (Home, Shorts, Create, Subscriptions, You). Matches the YouTube phone layout:
+    brand left; cast, notifications and search on the right.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -36,8 +37,8 @@
 
         <ImageView
             android:id="@+id/yn_topbar_brand"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
+            android:layout_width="35dp"
+            android:layout_height="18dp"
             android:layout_marginStart="16dp"
             android:src="@drawable/ic_brand_logo"
             android:contentDescription="@null" />
@@ -57,14 +58,15 @@
             android:textStyle="bold" />
 
         <ImageView
-            android:id="@+id/yn_btn_search"
+            android:id="@+id/yn_btn_cast"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:padding="12dp"
-            android:src="@android:drawable/ic_menu_search"
+            android:src="@drawable/ic_cast"
             android:tint="@color/mobile_text_primary"
-            android:contentDescription="@string/mobile_search_hint"
-            android:background="?android:attr/selectableItemBackgroundBorderless" />
+            android:contentDescription="@string/mobile_cast_play_on_tv"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/yn_btn_notifications"
@@ -77,13 +79,13 @@
             android:background="?android:attr/selectableItemBackgroundBorderless" />
 
         <ImageView
-            android:id="@+id/yn_btn_account"
+            android:id="@+id/yn_btn_search"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:padding="10dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/browse_title_account"
-            android:contentDescription="@string/mobile_account_hint"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_search"
+            android:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_search_hint"
             android:background="?android:attr/selectableItemBackgroundBorderless" />
     </LinearLayout>
 
@@ -164,33 +166,6 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/yn_tab_create"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true"
-            android:background="?android:attr/selectableItemBackgroundBorderless">
-            <ImageView
-                android:id="@+id/yn_create_icon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_yn_create"
-                android:tint="@color/mobile_text_primary"
-                android:contentDescription="@null" />
-            <TextView
-                android:id="@+id/yn_create_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:text="@string/yn_tab_create"
-                android:textColor="@color/mobile_text_primary"
-                android:textSize="10sp" />
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/yn_tab_subscriptions"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -242,86 +217,4 @@
     </LinearLayout>
 
     </LinearLayout>
-
-    <!-- Create bottom sheet: informational because the engine has no upload/live/post API. -->
-    <FrameLayout
-        android:id="@+id/yn_sheet_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:visibility="gone">
-
-        <View
-            android:id="@+id/yn_sheet_scrim"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/mobile_scrim" />
-
-        <LinearLayout
-            android:id="@+id/yn_create_sheet"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="bottom"
-            android:orientation="vertical"
-            android:background="@drawable/mobile_sheet_bg"
-            android:paddingBottom="16dp">
-
-            <View
-                android:layout_width="36dp"
-                android:layout_height="4dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/mobile_sheet_handle" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="6dp"
-                android:paddingBottom="8dp"
-                android:text="@string/yn_create_title"
-                android:textColor="@color/mobile_text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/yn_create_upload"
-                style="@style/YnSheetRow">
-                <ImageView style="@style/YnSheetRowIcon" android:src="@drawable/ic_yn_video" />
-                <TextView style="@style/YnSheetRowLabel" android:text="@string/yn_create_upload" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/yn_create_live"
-                style="@style/YnSheetRow">
-                <ImageView style="@style/YnSheetRowIcon" android:src="@drawable/ic_yn_bell" />
-                <TextView style="@style/YnSheetRowLabel" android:text="@string/yn_create_live" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/yn_create_post"
-                style="@style/YnSheetRow">
-                <ImageView style="@style/YnSheetRowIcon" android:src="@drawable/ic_modern_more" />
-                <TextView style="@style/YnSheetRowLabel" android:text="@string/yn_create_post" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/yn_create_short"
-                style="@style/YnSheetRow">
-                <ImageView style="@style/YnSheetRowIcon" android:src="@drawable/ic_yn_shorts" />
-                <TextView style="@style/YnSheetRowLabel" android:text="@string/yn_create_short" />
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:paddingStart="20dp"
-                android:paddingEnd="20dp"
-                android:paddingTop="10dp"
-                android:text="@string/yn_create_note"
-                android:textColor="@color/mobile_text_secondary"
-                android:textSize="12sp" />
-        </LinearLayout>
-    </FrameLayout>
 </FrameLayout>

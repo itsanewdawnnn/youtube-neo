@@ -361,31 +361,61 @@
                     android:orientation="horizontal"
                     android:gravity="center_vertical|end">
 
-                    <TextView
+                    <LinearLayout
                         android:id="@+id/mobile_video_like_btn"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
-                        android:minWidth="56dp"
-                        android:gravity="center"
+                        android:minWidth="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingStart="4dp"
-                        android:paddingEnd="14dp"
-                        android:textSize="17sp"
-                        android:textColor="#FFAAAAAA"
-                        android:background="@drawable/bg_borderless_feedback"
-                        android:contentDescription="@string/action_like" />
+                        android:paddingEnd="12dp"
+                        android:background="@drawable/bg_borderless_feedback">
 
-                    <TextView
+                        <ImageView
+                            android:id="@+id/mobile_video_like_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_shorts_like"
+                            android:contentDescription="@string/action_like" />
+
+                        <TextView
+                            android:id="@+id/mobile_video_like_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:textSize="13sp"
+                            android:textColor="#FFAAAAAA"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/mobile_video_dislike_btn"
                         android:layout_width="wrap_content"
                         android:layout_height="match_parent"
                         android:minWidth="44dp"
-                        android:gravity="center"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:paddingStart="4dp"
                         android:paddingEnd="4dp"
-                        android:textSize="17sp"
-                        android:textColor="#FFAAAAAA"
-                        android:background="@drawable/bg_borderless_feedback"
-                        android:contentDescription="@string/action_dislike" />
+                        android:background="@drawable/bg_borderless_feedback">
+
+                        <ImageView
+                            android:id="@+id/mobile_video_dislike_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_shorts_dislike"
+                            android:contentDescription="@string/action_dislike" />
+
+                        <TextView
+                            android:id="@+id/mobile_video_dislike_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:textSize="13sp"
+                            android:textColor="#FFAAAAAA"
+                            android:maxLines="1" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -587,23 +617,6 @@
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:textSize="10sp" android:text="@string/yn_tab_shorts" android:textColor="@android:color/white"/>
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/shorts_nav_create"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="?android:attr/selectableItemBackground">
-            <ImageView android:id="@+id/shorts_nav_create_icon"
-                android:layout_width="28dp" android:layout_height="28dp"
-                android:src="@drawable/ic_yn_create"/>
-            <TextView android:id="@+id/shorts_nav_create_label"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginTop="1dp"
-                android:textSize="10sp" android:text="@string/yn_tab_create" android:textColor="@android:color/white"/>
         </LinearLayout>
 
         <LinearLayout

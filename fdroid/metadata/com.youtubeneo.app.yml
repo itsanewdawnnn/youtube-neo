@@ -1,0 +1,29 @@
+Categories:
+  - Multimedia
+License: MIT
+AuthorName: YouTube Neo
+WebSite: https://github.com/itsanewdawnnn/youtube-neo
+SourceCode: https://github.com/itsanewdawnnn/youtube-neo
+IssueTracker: https://github.com/itsanewdawnnn/youtube-neo/issues
+
+AntiFeatures:
+  - NonFreeNet
+
+Name: YouTube Neo
+Summary: Phone & tablet YouTube client (Neo)
+
+Description: |-
+  YouTube Neo is an Android phone/tablet YouTube client built on the SmartTube
+  engine. It adds a portrait, touch-first interface — bottom navigation, search,
+  channel pages, portrait playback and Shorts, in-app comments and sign-in — on
+  top of the upstream SmartTube YouTube-client engine.
+
+  It installs under its own package (com.youtubeneo.app) and does not conflict
+  with SmartTube.
+
+  Engine features inherited from upstream include SponsorBlock, Return YouTube
+  Dislike, DeArrow, adjustable playback speed, up to 8K/60fps/HDR, and no Google
+  Play Services requirement.
+
+  This is an independent fork with no affiliation to Google/YouTube. It depends on
+  the non-free YouTube network service (hence the NonFreeNet anti-feature).

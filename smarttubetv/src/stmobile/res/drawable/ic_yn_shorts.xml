@@ -1,11 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- YouTube Neo: Shorts bottom navigation icon. Simple play mark. -->
+<!-- YouTube Shorts mark used in the bottom navigation and the Create sheet: the interlocking
+     Shorts outline with a play triangle in the middle. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M9,4h5a3,3 0 0 1 3,3v5.5M15,20h-5a3,3 0 0 1 -3,-3v-5.5" />
+    <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M17,10.5V7c0,-0.55 -0.45,-1 -1,-1H4c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h12c0.55,0 1,-0.45 1,-1v-3.5l4,4v-11l-4,4zM15,15H5V8h10v7z" />
+        android:pathData="M10.6,9.3L14.3,12L10.6,14.7Z" />
 </vector>

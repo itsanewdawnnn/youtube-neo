@@ -242,7 +242,7 @@ public class MediaNotificationService extends Service {
     /** The player activity as a tap target; also set as the MediaSession's session activity. */
     public static PendingIntent createActivityIntent(Context context) {
         Intent intent = new Intent(context, MobilePlaybackActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS);
         return PendingIntent.getActivity(context, 0, intent, pendingIntentFlags());
     }
 

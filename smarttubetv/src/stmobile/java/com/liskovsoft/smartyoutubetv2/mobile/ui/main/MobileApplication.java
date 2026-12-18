@@ -17,6 +17,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.HQDialogController;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
@@ -63,7 +64,6 @@ public class MobileApplication extends MainApplication {
      * AppPrefs keeps listeners in a WeakHashSet and would otherwise let it be collected.
      */
     private final AppPrefs.ProfileChangeListener mEnableNotificationsSection = () -> {
-        SidebarService.instance(this).enableSection(MediaGroup.TYPE_NOTIFICATIONS, true);
         // Account switched: forget the previous account's seen uploads so the new account
         // seeds fresh (no cross-account false alerts) and re-evaluate the poll schedule.
         MobileNotificationPrefs.clearSeenIds(this);
@@ -77,6 +77,7 @@ public class MobileApplication extends MainApplication {
 
     @Override
     public void onCreate() {
+        HQDialogController.sSimplified = true;
         // Apply the persisted Theme choice (System / Light / Dark) before any activity
         // is created so the first frame uses the correct values/ vs values-night/ tokens
         // - avoids a recreate-flicker on cold start.
@@ -160,12 +161,8 @@ public class MobileApplication extends MainApplication {
             return a;
         });
 
-        // Always surface the YouTube notifications inbox as a phone nav-drawer tab, for every
-        // account. The section is fully wired upstream but hidden by default
-        // (SidebarService.initPinnedItems). Enable it for the account active now and re-enable on
-        // every account switch via the listener below. stmobile-only — shared common code is
-        // untouched, so the fork stays upstream-mergeable.
-        SidebarService.instance(this).enableSection(MediaGroup.TYPE_NOTIFICATIONS, true);
+        // Notifications remain reachable via the top-bar bell and the You tab row; the section is
+        // not surfaced as a chip on Home to match YouTube's Home layout.
         AppPrefs.instance(this).addListener(mEnableNotificationsSection);
 
         // Start (or, if the toggle is off, ensure-cancelled) the upload-notifications poll.
@@ -180,6 +177,7 @@ public class MobileApplication extends MainApplication {
         keepVideoSizeUnderDialogsOnce();
         defaultBackgroundPlaybackOnce();
         leaveScreenTimeoutToPhoneOnce();
+        showSystemBarsOnce();
 
         // Ticking a context-menu item in Settings > General just enables it (in its default slot)
         // instead of popping a "Position of …" picker after every tick — a TV-remote flow that
@@ -230,6 +228,20 @@ public class MobileApplication extends MainApplication {
      * (the button is added by the TV {@code VideoPlayerGlue}) is untouched, keeping the fork
      * upstream-mergeable.
      */
+    /**
+     * Show the status and navigation bars on phone content screens, like the YouTube app
+     * (it hides them only in the fullscreen player). Upstream's TV default hides them
+     * everywhere, which also triggers Android's one-time "Viewing full screen" notice.
+     * Done once: the Settings toggle "Hide status and navigation bars" still works afterwards.
+     */
+    private void showSystemBarsOnce() {
+        SharedPreferences prefs = getSharedPreferences("mobile_player_prefs", MODE_PRIVATE);
+        if (!prefs.getBoolean("system_bars_defaulted", false)) {
+            GeneralData.instance(this).setFullscreenModeEnabled(false);
+            prefs.edit().putBoolean("system_bars_defaulted", true).apply();
+        }
+    }
+
     private void hideScreenDimmingButtonOnce() {
         SharedPreferences prefs = getSharedPreferences("mobile_player_prefs", MODE_PRIVATE);
         if (!prefs.getBoolean("screen_dimming_hidden", false)) {
