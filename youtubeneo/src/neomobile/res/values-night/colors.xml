@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Dark-mode brand tokens. Applied when the system is in dark mode (or when the
+    user picks "Dark" via the in-app Theme setting, which calls
+    AppCompatDelegate.setDefaultNightMode(MODE_NIGHT_YES)).
+
+    These values are the alpha2/alpha3 look - kept byte-identical so existing
+    users see no visual change when they're in dark mode.
+-->
+<resources>
+    <color name="brand_primary">#0F0F0F</color>
+    <color name="brand_primary_dark">#000000</color>
+    <color name="brand_on_primary">#FFFFFFFF</color>
+    <color name="brand_accent">#FFFF0000</color>
+
+    <color name="yn_control_accent">#FF3EA6FF</color>
+    <color name="yn_accent">@color/yn_control_accent</color>
+    <color name="yn_chip_selected">#FFFFFFFF</color>
+    <color name="yn_chip_selected_text">#FF0F0F0F</color>
+    <color name="yn_nav_selected">#FFFFFFFF</color>
+    <color name="yn_nav_unselected">#FFAAAAAA</color>
+    <color name="yn_signin_button">#FF3EA6FF</color>
+    <color name="yn_signin_button_text">#FF0F0F0F</color>
+    <color name="yn_link">#FF3EA6FF</color>
+
+    <color name="mobile_background">@color/brand_primary</color>
+    <color name="mobile_surface">#FF212121</color>
+    <color name="mobile_primary">@color/brand_primary</color>
+    <color name="mobile_accent">@color/yn_control_accent</color>
+    <color name="mobile_text_primary">@color/brand_on_primary</color>
+    <color name="mobile_text_secondary">#FFAAAAAA</color>
+
+    <color name="mobile_divider">#33FFFFFF</color>
+    <color name="mobile_thumbnail_placeholder">#000000</color>
+
+    <!-- Channel page: sort chips + playlist-card stack strips. -->
+    <color name="mobile_chip_background">#FF272727</color>
+    <color name="mobile_playlist_stack_back">#FF3A3A3A</color>
+    <color name="mobile_playlist_stack_front">#FF5A5A5A</color>
+
+    <color name="mobile_dialog_background">#FF424242</color>
+    <color name="mobile_modern_sheet">#FF212121</color>
+
+    <color name="mobile_speed_chip">#FF272727</color>
+    <color name="mobile_speed_chip_selected">#FF4D4D4D</color>
+    <color name="mobile_speed_track">#4DFFFFFF</color>
+</resources>

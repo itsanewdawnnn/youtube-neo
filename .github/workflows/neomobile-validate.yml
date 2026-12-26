@@ -1,0 +1,67 @@
+name: Neomobile Validate
+
+# Validates that the phone-specific integration points are intact and the
+# neomobile flavor still builds. Runs on every pull request and push to master.
+#
+# Three integration points checked:
+#   1. youtubeneo/build.gradle — neomobile product flavor with the com.youtubeneo.app applicationId
+#   2. common/build.gradle      — neomobile flavor with neostable matchingFallbacks
+#   3. MainApplication.java     — protected setupViewManager (widened from private)
+
+on:
+  pull_request:
+    branches: [ master ]
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Verify integration point 1 — youtubeneo/build.gradle
+        run: |
+          # Tolerate both 'matchingFallbacks [...]' and 'matchingFallbacks = [...]'
+          # (youtubeneo/build.gradle uses the '=' assignment form).
+          grep -E 'applicationId\s+"com\.youtubeneo\.app"' youtubeneo/build.gradle
+          grep -E "matchingFallbacks\s*=?\s*\['neostable'\]" youtubeneo/build.gradle
+          echo "OK: neomobile flavor present with com.youtubeneo.app id and neostable fallback"
+
+      - name: Verify integration point 2 — common/build.gradle
+        run: |
+          # The neomobile flavor block in common/build.gradle uses '=' for the
+          # matchingFallbacks assignment; tolerate either form.
+          grep -E 'neomobile\s*\{' common/build.gradle
+          grep -E "matchingFallbacks\s*=?\s*\['neostable'\]" common/build.gradle
+          echo "OK: neomobile flavor present in common/build.gradle"
+
+      - name: Verify integration point 3 — MainApplication.setupViewManager
+        run: |
+          # MobileApplication widens this from private to protected so the phone shell
+          # can override it. If the shared class narrows it again the override breaks silently.
+          grep -E 'protected\s+void\s+setupViewManager' \
+            youtubeneo/src/main/java/com/youtubeneo/app/tv/ui/main/MainApplication.java
+          echo "OK: setupViewManager is protected"
+
+      - name: Build neomobile debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :youtubeneo:assembleNeomobileDebug --no-daemon
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: neomobile-debug-apks
+          path: youtubeneo/build/outputs/apk/neomobile/debug/*.apk
+          if-no-files-found: error

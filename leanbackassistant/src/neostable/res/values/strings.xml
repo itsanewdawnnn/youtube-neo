@@ -1,0 +1,5 @@
+<resources>
+    <string name="search_label">YouTube Neo</string>
+    <string name="settings_description">YouTube Neo Videos</string>
+    <string translatable="false" name="search_authority">com.youtubeneo.stable</string>
+</resources>

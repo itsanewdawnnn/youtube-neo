@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bar colours need API 21; the base theme stays in values/themes.xml. -->
+    <style name="Theme.YouTubeNeo.Mobile" parent="Theme.YouTubeNeo.Mobile.Base">
+        <item name="android:statusBarColor">@color/mobile_background</item>
+        <item name="android:navigationBarColor">@color/mobile_background</item>
+    </style>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="feedback">
+        <item>GitHub|https://github.com/itsanewdawnnn/youtube-neo/issues</item>
+        <!--<item>Email|firsthash@gmail.com</item>-->
+    </string-array>
+</resources>

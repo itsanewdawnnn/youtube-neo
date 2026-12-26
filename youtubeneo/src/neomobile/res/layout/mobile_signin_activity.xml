@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Sign-in host. mobile_signin_root is the fragment container (replace() clears it), so the
+    close button must sit beside it, not inside it. The button is the visible way out of the
+    waiting screen: the flow can wait for Google for as long as the browser is open, and
+    pressing it cancels the device-code poll (the fragment cancels in onDestroy).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mobile_background">
+
+    <FrameLayout
+        android:id="@+id/mobile_signin_root"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/signin_close"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|start"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp"
+        android:padding="12dp"
+        android:src="@drawable/ic_yn_close"
+        android:contentDescription="@string/mobile_close"
+        android:background="?android:attr/selectableItemBackground"
+        app:tint="@color/mobile_text_primary" />
+</FrameLayout>

@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Phone (neomobile) flavor strings. Kept separate from src/main to keep the TV resources separate. -->
+    <!-- Override the launcher/title for the phone build (src/main ships the TV name). -->
+    <string name="app_name" translatable="false">YouTube Neo</string>
+    <string name="mobile_signin_title">Sign in to YouTube Neo</string>
+    <string name="mobile_signin_subtitle">Use your Google Account to get your subscriptions, playlists and history on this device.</string>
+    <string name="mobile_signin_step_browser">Your browser opens Google\'s sign-in page.</string>
+    <string name="mobile_signin_step_approve">Approve the request with your Google Account.</string>
+    <string name="mobile_signin_step_return">Come back here. This screen closes by itself.</string>
+    <string name="mobile_signin_opening">Getting your sign-in code…</string>
+    <string name="mobile_signin_error_title">Sign-in failed</string>
+    <string name="mobile_signin_error_generic">Couldn\'t finish sign-in. Please try again.</string>
+    <string name="mobile_signin_retry">Retry sign-in</string>
+    <string name="mobile_signin_checking">Waiting for Google… If you approved access, this screen finishes automatically.</string>
+    <string name="mobile_signin_error_network">Couldn\'t reach Google. Check your connection, then try again.</string>
+    <string name="mobile_signin_error_account">Google approved the sign-in, but your account couldn\'t be loaded. Please try again.</string>
+    <string name="mobile_signin_error_browser">Couldn\'t open a browser. Install or enable a browser, then try again.</string>
+    <string name="mobile_signin_error_cancelled">Sign-in was cancelled. Please try again.</string>
+    <string name="mobile_signin_error_expired">The Google sign-in code expired. Please try again.</string>
+    <string name="mobile_signin_return_channel">Sign-in</string>
+    <string name="mobile_signin_return_title">Signed in to YouTube Neo</string>
+    <string name="mobile_signin_return_body">Tap to return to the app.</string>
+    <string name="mobile_search_hint">Search YouTube</string>
+    <string name="mobile_search_no_results">No results found.</string>
+    <string name="mobile_search_filters">Search filters</string>
+    <string name="mobile_search_voice">Voice search</string>
+    <string name="mobile_search_voice_prompt">Speak to search</string>
+    <string name="mobile_search_voice_unavailable">Voice search isn\'t available on this device.</string>
+
+    <!-- About screen -->
+    <string name="mobile_about_title">About YouTube Neo</string>
+    <string name="mobile_about_tagline">Phone &amp; tablet YouTube client</string>
+    <string name="mobile_about_version">Version %1$s</string>
+    <string name="mobile_about_body">YouTube Neo is an independent app developed and refined specifically for smartphones and tablets.\n\nLicensed under the MIT License. See LICENSE for attribution.</string>
+    <string name="mobile_about_link_star">Star on GitHub</string>
+    <string name="mobile_about_link_share">Share YouTube Neo</string>
+    <string name="mobile_about_link_report">Report a problem</string>
+    <string name="mobile_about_share_text">YouTube Neo, a phone YouTube client: %1$s</string>
+    <string name="mobile_about_no_browser">No app can open this link: %1$s</string>
+    <string name="mobile_about_url_report" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/issues/new</string>
+    <string name="mobile_about_url_fork" translatable="false">https://github.com/itsanewdawnnn/youtube-neo</string>
+    <string name="mobile_about_check_updates">Check for updates</string>
+    <string name="mobile_about_checking">Checking…</string>
+    <string name="mobile_about_up_to_date">You\'re up to date (%1$s).</string>
+    <string name="mobile_about_update_available">Update available: %1$s</string>
+    <string name="mobile_about_no_asset">An update is available but no APK matches this device. Open the releases page to choose one.</string>
+    <string name="mobile_about_check_failed">Couldn\'t check for updates. Check your connection and try again.</string>
+    <string name="mobile_about_open_releases">Open releases</string>
+    <string name="mobile_about_download">Download APK</string>
+    <string name="mobile_update_downloading">Downloading update… the installer will open when it\'s ready.</string>
+    <string name="mobile_whats_new_title">What\'s new in %1$s</string>
+    <string name="mobile_whats_new_full_notes">Release notes</string>
+    <string name="mobile_update_notice">YouTube Neo %1$s is available</string>
+    <string name="mobile_update_notice_view">View</string>
+    <string name="mobile_update_details_title">Update available: %1$s</string>
+    <string name="mobile_update_details_no_notes">A newer version of YouTube Neo is available.</string>
+    <string name="mobile_update_later">Later</string>
+    <string name="mobile_about_url_releases" translatable="false">https://github.com/itsanewdawnnn/youtube-neo/releases</string>
+    <!-- GitHub releases LIST endpoint (not /releases/latest, which hides prereleases/betas). -->
+    <string name="mobile_about_url_releases_api" translatable="false">https://api.github.com/repos/itsanewdawnnn/youtube-neo/releases?per_page=30</string>
+
+    <!-- Settings search -->
+    <string name="mobile_settings_search_hint">Search settings</string>
+    <string name="mobile_settings_search_none">No settings match</string>
+    <string name="mobile_settings_search_clear">Clear search</string>
+
+    <!-- Settings list group labels -->
+    <string name="header_settings">Settings</string>
+    <string name="mobile_settings_group_playback">Playback</string>
+    <string name="mobile_settings_group_appearance">Appearance</string>
+    <string name="mobile_settings_group_content">Content &amp; notifications</string>
+    <string name="mobile_settings_group_account">Account &amp; data</string>
+
+    <!-- Theme picker (light/dark) -->
+    <string name="mobile_theme_title">Theme</string>
+    <string name="mobile_theme_option_system">Follow system</string>
+    <string name="mobile_theme_option_light">Light</string>
+    <string name="mobile_theme_option_dark">Dark</string>
+    <string name="mobile_pure_black_title">Pure black dark theme</string>
+
+    <!-- Player style (#46) -->
+    <string name="mobile_player_previous">Previous video</string>
+    <string name="mobile_player_play_pause">Play or pause</string>
+    <string name="mobile_player_next">Next video</string>
+    <string name="mobile_player_collapse">Close player</string>
+    <string name="mobile_player_captions">Captions</string>
+    <string name="mobile_player_settings">Player settings</string>
+    <string name="playback_settings">Playback settings</string>
+    <string name="subtitle_category_title">Captions</string>
+    <string name="video_speed">Playback speed</string>
+    <string name="action_video_speed">Playback speed</string>
+    <string name="mobile_player_audio_track">Audio track</string>
+    <string name="mobile_app_settings">Settings</string>
+    <string name="mobile_player_fullscreen">Full screen</string>
+    <string name="mobile_player_exit_fullscreen">Exit full screen</string>
+    <string name="mobile_player_like">Like</string>
+    <string name="mobile_player_dislike">Dislike</string>
+    <string name="mobile_player_comments">Comments</string>
+    <string name="mobile_player_live_chat">Live chat</string>
+    <string name="mobile_live_chat_waiting">Waiting for chat messages…</string>
+    <string name="mobile_live_chat_show">Show</string>
+    <string name="mobile_live_chat_hide">Hide</string>
+    <string name="mobile_live_chat_jump">Jump to latest</string>
+    <string name="mobile_live_chat_jump_count">%1$d new messages ↓</string>
+    <string name="mobile_player_save">Save to playlist</string>
+    <string name="mobile_player_share">Share</string>
+    <string name="mobile_player_more">More</string>
+    <string name="mobile_player_back_to_settings">‹ Back</string>
+    <string name="mobile_player_more_videos">More videos</string>
+    <string name="mobile_player_go_live">Go live</string>
+    <string name="mobile_player_save_short">Save</string>
+    <string name="mobile_shorts_channel">Channel</string>
+    <string name="mobile_player_queue">Queue</string>
+
+    <!-- Playback speed panel -->
+    <string name="mobile_speed_decrease">Slower</string>
+    <string name="mobile_speed_increase">Faster</string>
+
+    <!-- Hold for 2x and Mini Player -->
+    <string name="mobile_mini_player_settings">Mini Player settings</string>
+    <string name="mobile_mini_player_play_pause">Play or pause</string>
+    <string name="mobile_mini_player_close">Close the video</string>
+
+    <!-- Channel page -->
+    <string name="notification_bell">Notification preference</string>
+    <string name="channel_avatar">Channel avatar</string>
+
+    <!-- Upload notifications (Part 2 - push) -->
+    <string name="mobile_notifications_title">Upload notifications</string>
+    <string name="mobile_notifications_option_on">On</string>
+    <string name="mobile_notifications_option_all">All subscriptions</string>
+    <string name="mobile_notifications_option_bell">Only channels with the bell on \"All\"</string>
+    <string name="mobile_notifications_option_off">Off</string>
+    <string name="mobile_notifications_channel_name">New uploads</string>
+    <string name="mobile_notifications_prompt_title">Get notified about new uploads?</string>
+    <string name="mobile_notifications_prompt_message">YouTube Neo can check your subscriptions in the background and notify you when a channel you follow uploads. You can change this later in Settings → Upload notifications.</string>
+    <string name="mobile_notifications_prompt_yes">Turn on</string>
+    <string name="mobile_notifications_prompt_no">Not now</string>
+    <string name="mobile_uploads_summary_title">New uploads</string>
+    <plurals name="mobile_uploads_summary_text">
+        <item quantity="one">%1$d new video from your subscriptions</item>
+        <item quantity="other">%1$d new videos from your subscriptions</item>
+    </plurals>
+    <string name="mobile_notifications_update_failed">Couldn\'t update notification preference</string>
+    <string name="mobile_subscribe_update_failed">Couldn\'t update subscription</string>
+    <string name="mobile_uploads_new_video">New video</string>
+
+    <!-- Opt-in anonymous stats (usage heartbeat + crash reports). See mobile/stats/StatsReporter. -->
+    <!-- Base URL of the YouTube Neo stats Worker (stats-worker/ in the repo). Empty = feature dormant. -->
+    <string name="mobile_stats_endpoint" translatable="false"></string>
+    <string name="mobile_stats_title">Anonymous stats</string>
+    <string name="mobile_stats_prompt_title">Help improve YouTube Neo?</string>
+    <string name="mobile_stats_details">YouTube Neo can send the developer:\n\n• an anonymous \"app was used today\" count, at most once a day\n• crash reports (code locations only)\n\nEach includes just the app version and Android version, plus a coarse label for how you installed the app (for example Obtainium or a downloaded APK). Crash reports also include the phone model.\n\nNever sent: your account, videos, channels, searches or any ID that could identify you.\n\nYou can change this any time in Settings → Anonymous stats.</string>
+    <string name="mobile_stats_prompt_yes">Sure</string>
+    <string name="mobile_stats_prompt_no">No thanks</string>
+    <string name="mobile_stats_whats_sent">What\'s sent?</string>
+    <string name="mobile_stats_crash_title">YouTube Neo crashed last time</string>
+    <string name="mobile_stats_crash_message">Send an anonymous crash report? It contains only code locations, the app and Android versions and the phone model — no account, video or search data.</string>
+    <string name="mobile_stats_crash_send">Send</string>
+    <string name="mobile_stats_crash_discard">Don\'t send</string>
+
+    <!-- Channel page: sort + in-channel search (parity pass, session A) -->
+    <string name="mobile_channel_search_hint">Search this channel</string>
+    <string name="mobile_channel_search_close">Close search</string>
+    <string name="mobile_channel_search_tab">Search: %1$s</string>
+
+    <!-- Media notification transport actions (accessibility labels) -->
+    <string name="media_notification_previous">Previous</string>
+    <string name="media_notification_play">Play</string>
+    <string name="media_notification_pause">Pause</string>
+    <string name="media_notification_next">Next</string>
+
+    <!-- Pinch to zoom in the landscape player (#85) -->
+    <string name="mobile_zoom_fit">Original</string>
+
+    <!-- Shorts bottom bar / misc (were hardcoded in fragment_playback.xml and Java) -->
+    <string name="mobile_back">Back</string>
+    <string name="mobile_close">Close</string>
+    <string name="mobile_net_waiting">Waiting for connection…</string>
+    <string name="mobile_net_offline">No internet connection</string>
+    <string name="mobile_load_error">Couldn\'t load content. Check your connection and try again.</string>
+    <string name="mobile_net_reconnected">Reconnected</string>
+    <string name="mobile_net_gave_up">Couldn\'t resume. Tap play to retry.</string>
+
+
+    <!-- Offline saving (neomobile). -->
+    <string name="mobile_offline_player_row">Save offline</string>
+    <string name="mobile_offline_title">Saved videos</string>
+    <string name="mobile_offline_back">Back</string>
+    <string name="mobile_offline_delete_all">Delete all</string>
+    <string name="mobile_offline_delete">Delete</string>
+    <string name="mobile_offline_delete_one">Delete \"%1$s\" from this device?</string>
+    <string name="mobile_offline_delete_all_confirm">Delete all saved videos from this device? This cannot be undone.</string>
+    <string name="mobile_offline_wifi_only">Download over Wi-Fi only</string>
+    <string name="mobile_offline_empty">Nothing saved yet. Open a video, tap the settings gear, open More, then tap Save offline.</string>
+    <string name="mobile_offline_usage">%1$s used, %2$s free</string>
+    <string name="mobile_offline_status_saving">Saving %1$d%% (%2$s of %3$s). Tap to pause.</string>
+    <string name="mobile_offline_status_paused">Paused (%1$s saved). Tap to resume.</string>
+    <string name="mobile_offline_status_failed">Could not save: %1$s Tap to retry.</string>
+    <string name="mobile_offline_status_waiting">Waiting for connection. Tap to pause.</string>
+    <string name="mobile_offline_channel">Saved videos</string>
+    <string name="mobile_offline_saving">Saving video</string>
+    <string name="mobile_offline_saved">Saved for offline</string>
+    <string name="mobile_offline_cancel">Cancel</string>
+    <string name="mobile_offline_already">Already saved.</string>
+    <string name="mobile_offline_started">Saving started. Find it under Downloads on the You tab.</string>
+    <string name="mobile_offline_started_wifi">Saving will run on Wi-Fi. Find it under Downloads on the You tab.</string>
+    <string name="mobile_offline_cant_live">Live streams can\'t be saved.</string>
+    <string name="mobile_offline_cant_generic">This video can\'t be saved right now.</string>
+    <string name="mobile_offline_no_space">Not enough free space.</string>
+    <string name="mobile_offline_damaged">This saved video is damaged. Delete it from Saved videos and save it again.</string>
+    <string name="mobile_offline_quality_title">Save to watch later</string>
+    <string name="mobile_offline_audio_only">Audio only</string>
+    <string name="mobile_offline_notice_title">Save for offline viewing</string>
+    <string name="mobile_offline_notice_message">Saved videos are kept on this device for your own offline use, in the quality you choose. They are stored in the app\'s private storage, can\'t be shared from here, and are removed if you uninstall the app. Please respect creators: only save what you would be fine to watch normally. Some videos can\'t be saved.</string>
+    <string name="mobile_offline_notice_save">Save</string>
+    <!-- Play on TV (send to a compatible TV app on the same Wi-Fi) -->
+    <string name="mobile_cast_play_on_tv">Play on TV</string>
+    <string name="mobile_cast_playing_on">Playing on %1$s</string>
+    <string name="mobile_cast_picker_title">Play on…</string>
+    <string name="mobile_cast_searching">Looking for TVs on this Wi-Fi…</string>
+    <string name="mobile_cast_none_found">No TV found. On the TV, open the TV app\'s Settings > Remote control and turn on \"Show in YouTube cast list (DIAL)\". Both devices must be on the same Wi-Fi.</string>
+    <string name="mobile_cast_found">Choose a TV</string>
+    <string name="mobile_cast_enter_code">Enter TV code</string>
+    <string name="mobile_cast_code_title">TV code</string>
+    <string name="mobile_cast_code_hint">Code shown on the TV</string>
+    <string name="mobile_cast_code_steps">On the TV, open the TV app\'s Settings > Remote control > Add device. Type the code it shows.</string>
+    <string name="mobile_cast_code_help">TV not listed, or not connecting? On the TV, open the TV app\'s Settings > Remote control > Add device, then tap Enter TV code.</string>
+    <string name="mobile_cast_code_connect">Connect</string>
+    <string name="mobile_cast_cancel">Cancel</string>
+    <string name="mobile_cast_connecting">Connecting to %1$s…</string>
+    <string name="mobile_cast_tv_default">TV</string>
+    <string name="mobile_cast_error_unreachable">Couldn’t reach the TV. Check both are on the same Wi-Fi, or connect with a TV code.</string>
+    <string name="mobile_cast_error_no_app">The TV answered but its cast service isn’t running. On the TV, open the TV app\'s Settings > Remote control and turn on \"Show in YouTube cast list (DIAL)\", then try again.</string>
+    <string name="mobile_cast_error_not_supported">That device answered but isn’t running the TV cast service. Pick a compatible TV, or use a TV code.</string>
+    <string name="mobile_cast_other_device">%1$s (not compatible)</string>
+    <!-- Backup paths: neomobile overrides the TV wording; both new and legacy backups are found automatically. -->
+    <string name="app_restore_desc" tools:ignore="UnusedResources">Backups are found automatically from YouTubeNeoBackup and older backup folders. You can also open a backup ZIP from a file manager.</string>
+    <string name="mobile_cast_error_pairing">The TV didn’t finish connecting. Connect with a TV code instead (see below).</string>
+    <string name="mobile_cast_error_code">That code wasn’t accepted. Check the code on the TV.</string>
+    <string name="mobile_cast_lost">Lost connection to the TV</string>
+    <string name="mobile_cast_nothing_playing">Nothing is playing on the TV</string>
+    <string name="mobile_cast_stop">Stop casting</string>
+    <string name="mobile_cast_play_here">Play on this phone</string>
+    <string name="mobile_cast_back">Back</string>
+    <string name="mobile_cast_play_pause">Play or pause on the TV</string>
+    <string name="mobile_cast_volume">TV volume</string>
+    <string name="mobile_cast_unavailable">Connect to Wi-Fi to play on a TV</string>
+
+    <!-- Phone label for the fullscreen_mode switch, moved to the top of User interface -->
+    <string name="mobile_hide_system_bars">Hide status and navigation bars</string>
+
+    <!-- YouTube Neo shell and tabs -->
+    <string name="yn_back">Back</string>
+    <string name="yn_tab_home">Home</string>
+    <string name="yn_tab_shorts">Shorts</string>
+    <string name="yn_tab_subscriptions">Subscriptions</string>
+    <string name="yn_tab_you">You</string>
+    <string name="yn_sign_in">Sign in</string>
+    <string name="mobile_profile_title">Profile</string>
+    <string name="mobile_profile_manage">Manage accounts &amp; sign out</string>
+    <string name="mobile_profile_switch">Switch account</string>
+    <string name="yn_more">More options</string>
+    <string name="yn_subs_sign_in_prompt">Sign in to see updates from your favorite YouTube channels</string>
+    <string name="yn_subs_empty_title">Don’t miss new videos</string>
+    <string name="yn_you_empty_title">Enjoy your favorite videos</string>
+    <string name="yn_you_empty_body">Sign in to access videos that you’ve liked or saved</string>
+    <string name="yn_you_accounts">Accounts</string>
+    <string name="yn_you_signed_out">Not signed in</string>
+    <string name="yn_you_sign_in_prompt">Sign in to YouTube</string>
+    <string name="yn_you_history">History</string>
+    <string name="yn_you_playlists">Playlists</string>
+    <string name="yn_you_your_videos">Your videos</string>
+    <string name="yn_you_downloads">Downloads</string>
+    <string name="yn_you_notifications">Notifications</string>
+    <string name="yn_you_settings">Settings</string>
+    <string name="yn_you_about">About YouTube Neo</string>
+    <string name="yn_notifications_title">Notifications</string>
+    <string name="yn_notifications_empty">No notifications yet</string>
+    <string name="yn_history_title">History</string>
+    <string name="yn_playlists_title">Playlists</string>
+    <string name="yn_your_videos_title">Your videos</string>
+    <string name="yn_downloads_unsupported">Downloads are not supported on this device</string>
+    <string name="yn_all_subscriptions">All subscriptions</string>
+    <string name="yn_subs_all_link">All</string>
+    <string name="yn_subs_sort_relevant">Most relevant</string>
+    <string name="yn_subs_filter_all">All</string>
+    <string name="yn_subs_filter_today">Today</string>
+    <string name="yn_subs_filter_videos">Videos</string>
+    <string name="yn_subs_filter_shorts">Shorts</string>
+    <string name="yn_subs_filter_live">Live</string>
+    <string name="yn_subs_filter_podcast">Podcast</string>
+    <string name="yn_subs_filter_empty">No videos for this filter</string>
+    <string name="yn_all_subs_search_hint">Search channels</string>
+    <string name="yn_all_subs_search_clear">Clear search</string>
+    <string name="yn_all_subs_empty">You are not following any channels yet</string>
+    <string name="yn_all_subs_no_results">No channels found</string>
+    <string name="yn_all_subs_error">Couldn\'t load subscriptions</string>
+    <string name="yn_all_subs_retry">Try again</string>
+    <string name="yn_all_subs_sign_in_prompt">Sign in to see all channels you follow</string>
+    <string name="yn_hello_world">Hello World!</string>
+</resources>

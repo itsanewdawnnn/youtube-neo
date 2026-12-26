@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    E-19 defense-in-depth.
+    Base traffic may use cleartext because DIAL sends HTTP to a TV's dynamic private LAN address
+    and a user-configured HTTP proxy may have any host/port. Android network-security-config cannot
+    express private IP ranges or runtime DIAL/proxy hosts, so a global cleartext ban would break
+    Play on TV and proxy users.
+    Fixed public endpoints (YouTube media/API, GitHub updates, thumbnails) never need HTTP, so they
+    are explicitly denied cleartext here. Only system trust anchors are accepted for HTTPS.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">youtube.com</domain>
+        <domain includeSubdomains="true">youtu.be</domain>
+        <domain includeSubdomains="true">ytimg.com</domain>
+        <domain includeSubdomains="true">googlevideo.com</domain>
+        <domain includeSubdomains="true">googleapis.com</domain>
+        <domain includeSubdomains="true">gstatic.com</domain>
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">ggpht.com</domain>
+        <domain includeSubdomains="true">github.com</domain>
+        <domain includeSubdomains="true">githubusercontent.com</domain>
+        <domain includeSubdomains="true">githubassets.com</domain>
+    </domain-config>
+</network-security-config>

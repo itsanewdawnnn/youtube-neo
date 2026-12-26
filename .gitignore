@@ -1,0 +1,81 @@
+# built application files
+*.apk
+*.ap_
+
+# files for the dex VM
+*.dex
+
+# Java class files
+*.class
+
+# generated files
+bin/
+
+# Local configuration file (sdk path, etc)
+local.properties
+
+# Windows thumbnail db
+Thumbs.db
+
+# OSX files
+.DS_Store
+
+# Eclipse project files
+.classpath
+.project
+
+# Android Studio
+.idea
+*.iml
+
+#.idea/workspace.xml - remove # and delete .idea if it better suit your needs.
+.gradle
+.google
+build/
+
+# my other stuff
+/youtubeneo/release
+# gradle 6 fix
+/youtubeneo/output
+# google-services.json
+*.hprof
+log.txt
+android.keystore
+android-upd2.keystore
+# Phone-port release signing — kept local-only; if lost no future release can sign as the same identity
+youtubeneo-release.jks
+keystore.properties
+KEYSTORE_LOCAL.md
+# YouTube Neo local-only secrets (never commit signing keys or credentials)
+*.keystore
+*.jks
+.env
+.env.*
+
+
+# Local screenshot scratch (alpha2 device-verification captures)
+/alpha2_*.png
+build.log
+notes.txt
+out.txt
+out1.txt
+deps.txt
+logcat.txt
+/releases
+/files
+/misc
+/other
+/TODO.txt
+tmp/
+*_bak*
+*_tmp
+*.bak*
+*.new*
+*.tmp
+*.7z
+.DS_Store
+/captures
+.externalNativeBuild
+fabric.properties
+*BAK.java
+hs_err_pid*.log

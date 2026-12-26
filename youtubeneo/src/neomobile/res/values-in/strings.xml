@@ -1,0 +1,293 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Terjemahan Indonesia untuk string khusus ponsel (neomobile). -->
+    <string name="mobile_signin_opening">Membuka proses masuk Google…</string>
+    <string name="mobile_signin_error_title">Gagal masuk</string>
+    <string name="mobile_signin_error_generic">Tidak dapat menyelesaikan proses masuk. Silakan coba lagi.</string>
+    <string name="mobile_signin_retry">Coba masuk lagi</string>
+    <string name="mobile_signin_checking">Menunggu Google… Jika Anda sudah menyetujui akses, layar ini selesai otomatis.</string>
+    <string name="mobile_signin_error_network">Tidak dapat menghubungi Google. Periksa koneksi Anda, lalu coba lagi.</string>
+    <string name="mobile_signin_error_account">Google menyetujui proses masuk, tetapi akun Anda tidak dapat dimuat. Silakan coba lagi.</string>
+    <string name="mobile_signin_error_browser">Tidak dapat membuka browser. Pasang atau aktifkan browser, lalu coba lagi.</string>
+    <string name="mobile_signin_error_cancelled">Proses masuk dibatalkan. Silakan coba lagi.</string>
+    <string name="mobile_signin_error_expired">Kode masuk Google sudah kedaluwarsa. Silakan coba lagi.</string>
+    <string name="mobile_signin_return_channel">Masuk</string>
+    <string name="mobile_signin_return_title">Berhasil masuk ke YouTube Neo</string>
+    <string name="mobile_signin_return_body">Ketuk untuk kembali ke aplikasi.</string>
+    <string name="mobile_signin_title">Masuk ke YouTube Neo</string>
+    <string name="mobile_signin_subtitle">Gunakan Akun Google Anda untuk mendapatkan langganan, playlist, dan riwayat di perangkat ini.</string>
+    <string name="mobile_signin_step_browser">Browser Anda membuka halaman masuk Google.</string>
+    <string name="mobile_signin_step_approve">Setujui permintaan dengan Akun Google Anda.</string>
+    <string name="mobile_signin_step_return">Kembali ke sini. Layar ini akan tertutup sendiri.</string>
+    <string name="mobile_search_hint">Telusuri YouTube</string>
+    <string name="mobile_search_no_results">Tidak ada hasil.</string>
+    <string name="mobile_search_filters">Filter pencarian</string>
+    <string name="mobile_search_voice">Pencarian suara</string>
+    <string name="mobile_search_voice_prompt">Ucapkan untuk mencari</string>
+    <string name="mobile_search_voice_unavailable">Pencarian suara tidak tersedia di perangkat ini.</string>
+
+    <!-- Layar Tentang -->
+    <string name="mobile_about_title">Tentang YouTube Neo</string>
+    <string name="mobile_about_tagline">Klien YouTube untuk ponsel &amp; tablet</string>
+    <string name="mobile_about_version">Versi %1$s</string>
+    <string name="mobile_about_body">YouTube Neo adalah aplikasi independen yang dikembangkan dan disempurnakan khusus untuk smartphone dan tablet.\n\nDilisensikan di bawah Lisensi MIT. Lihat LICENSE untuk atribusi.</string>
+    <string name="mobile_about_link_star">Beri Bintang di GitHub</string>
+    <string name="mobile_about_link_share">Bagikan YouTube Neo</string>
+    <string name="mobile_about_link_report">Laporkan masalah</string>
+    <string name="mobile_about_share_text">YouTube Neo, klien YouTube untuk ponsel: %1$s</string>
+    <string name="mobile_about_no_browser">Tidak ada aplikasi yang dapat membuka tautan ini: %1$s</string>
+    <string name="mobile_about_check_updates">Periksa pembaruan</string>
+    <string name="mobile_about_checking">Memeriksa…</string>
+    <string name="mobile_about_up_to_date">Anda sudah menggunakan versi terbaru (%1$s).</string>
+    <string name="mobile_about_update_available">Pembaruan tersedia: %1$s</string>
+    <string name="mobile_about_no_asset">Pembaruan tersedia tetapi tidak ada APK yang cocok untuk perangkat ini. Buka halaman rilis untuk memilihnya.</string>
+    <string name="mobile_about_check_failed">Tidak dapat memeriksa pembaruan. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="mobile_about_open_releases">Buka halaman rilis</string>
+    <string name="mobile_about_download">Unduh APK</string>
+    <string name="mobile_update_downloading">Mengunduh pembaruan… penginstal akan terbuka saat siap.</string>
+    <string name="mobile_whats_new_title">Yang baru di %1$s</string>
+    <string name="mobile_whats_new_full_notes">Catatan rilis</string>
+    <string name="mobile_update_notice">YouTube Neo %1$s tersedia</string>
+    <string name="mobile_update_notice_view">Lihat</string>
+    <string name="mobile_update_details_title">Pembaruan tersedia: %1$s</string>
+    <string name="mobile_update_details_no_notes">Versi YouTube Neo yang lebih baru tersedia.</string>
+    <string name="mobile_update_later">Nanti</string>
+    <!-- Endpoint DAFTAR rilis GitHub (bukan /releases/latest, yang menyembunyikan prarilis/beta). -->
+
+    <!-- Pencarian pengaturan -->
+    <string name="mobile_settings_search_hint">Cari pengaturan</string>
+    <string name="mobile_settings_search_none">Tidak ada pengaturan yang cocok</string>
+    <string name="mobile_settings_search_clear">Hapus pencarian</string>
+
+    <!-- Label grup daftar pengaturan -->
+    <string name="header_settings">Pengaturan</string>
+    <string name="mobile_settings_group_playback">Pemutaran</string>
+    <string name="mobile_settings_group_appearance">Tampilan</string>
+    <string name="mobile_settings_group_content">Konten &amp; notifikasi</string>
+    <string name="mobile_settings_group_account">Akun &amp; data</string>
+
+    <!-- Pemilih tema (terang/gelap) -->
+    <string name="mobile_theme_title">Tema</string>
+    <string name="mobile_theme_option_system">Ikuti sistem</string>
+    <string name="mobile_theme_option_light">Terang</string>
+    <string name="mobile_theme_option_dark">Gelap</string>
+    <string name="mobile_pure_black_title">Tema gelap hitam pekat</string>
+
+    <!-- Gaya pemutar -->
+    <string name="mobile_player_previous">Video sebelumnya</string>
+    <string name="mobile_player_play_pause">Putar atau jeda</string>
+    <string name="mobile_player_next">Video berikutnya</string>
+    <string name="mobile_player_collapse">Tutup pemutar</string>
+    <string name="mobile_player_captions">Teks</string>
+    <string name="mobile_player_settings">Pengaturan pemutar</string>
+    <string name="playback_settings">Pengaturan pemutaran</string>
+    <string name="subtitle_category_title">Teks</string>
+    <string name="video_speed">Kecepatan pemutaran</string>
+    <string name="action_video_speed">Kecepatan pemutaran</string>
+    <string name="mobile_player_audio_track">Trek audio</string>
+    <string name="mobile_app_settings">Pengaturan</string>
+    <string name="mobile_player_fullscreen">Layar penuh</string>
+    <string name="mobile_player_exit_fullscreen">Keluar layar penuh</string>
+    <string name="mobile_player_like">Suka</string>
+    <string name="mobile_player_dislike">Tidak suka</string>
+    <string name="mobile_player_comments">Komentar</string>
+    <string name="mobile_player_live_chat">Obrolan langsung</string>
+    <string name="mobile_live_chat_waiting">Menunggu pesan obrolan…</string>
+    <string name="mobile_live_chat_show">Tampilkan</string>
+    <string name="mobile_live_chat_hide">Sembunyikan</string>
+    <string name="mobile_live_chat_jump">Lompat ke terbaru</string>
+    <string name="mobile_live_chat_jump_count">%1$d pesan baru ↓</string>
+    <string name="mobile_player_save">Simpan ke playlist</string>
+    <string name="mobile_player_share">Bagikan</string>
+    <string name="mobile_player_more">Lainnya</string>
+    <string name="mobile_player_back_to_settings">‹ Kembali</string>
+    <string name="mobile_player_more_videos">Video lainnya</string>
+    <string name="mobile_player_go_live">Tayang langsung</string>
+    <string name="mobile_player_save_short">Simpan</string>
+    <string name="mobile_shorts_channel">Channel</string>
+    <string name="mobile_player_queue">Antrean</string>
+
+    <!-- Panel kecepatan pemutaran -->
+    <string name="mobile_speed_decrease">Perlambat</string>
+    <string name="mobile_speed_increase">Percepat</string>
+
+    <!-- Tahan untuk 2x dan Mini Player -->
+    <string name="mobile_mini_player_settings">Pengaturan Mini Player</string>
+    <string name="mobile_mini_player_play_pause">Putar atau jeda</string>
+    <string name="mobile_mini_player_close">Tutup video</string>
+
+    <!-- Halaman channel -->
+    <string name="notification_bell">Preferensi notifikasi</string>
+    <string name="channel_avatar">Avatar channel</string>
+
+    <!-- Notifikasi unggahan -->
+    <string name="mobile_notifications_title">Notifikasi unggahan</string>
+    <string name="mobile_notifications_option_on">Aktif</string>
+    <string name="mobile_notifications_option_all">Semua langganan</string>
+    <string name="mobile_notifications_option_bell">Hanya channel dengan lonceng di \"Semua\"</string>
+    <string name="mobile_notifications_option_off">Mati</string>
+    <string name="mobile_notifications_channel_name">Unggahan baru</string>
+    <string name="mobile_notifications_prompt_title">Dapatkan notifikasi tentang unggahan baru?</string>
+    <string name="mobile_notifications_prompt_message">YouTube Neo dapat memeriksa langganan Anda di latar belakang dan memberi tahu saat channel yang Anda ikuti mengunggah video. Anda dapat mengubahnya nanti di Pengaturan → Notifikasi unggahan.</string>
+    <string name="mobile_notifications_prompt_yes">Aktifkan</string>
+    <string name="mobile_notifications_prompt_no">Jangan sekarang</string>
+    <string name="mobile_uploads_summary_title">Unggahan baru</string>
+    <plurals name="mobile_uploads_summary_text">
+        <item quantity="other">%1$d video baru dari langganan Anda</item>
+    </plurals>
+    <string name="mobile_notifications_update_failed">Tidak dapat memperbarui preferensi notifikasi</string>
+    <string name="mobile_subscribe_update_failed">Tidak dapat memperbarui langganan</string>
+    <string name="mobile_uploads_new_video">Video baru</string>
+
+    <!-- Statistik anonim opsional -->
+    <string name="mobile_stats_title">Statistik anonim</string>
+    <string name="mobile_stats_prompt_title">Bantu tingkatkan YouTube Neo?</string>
+    <string name="mobile_stats_details">YouTube Neo dapat mengirim ke pengembang:\n\n• hitungan anonim \"aplikasi digunakan hari ini\", paling banyak sekali sehari\n• laporan kerusakan (hanya lokasi kode)\n\nMasing-masing hanya menyertakan versi aplikasi dan versi Android, ditambah label kasar tentang cara Anda memasang aplikasi (misalnya Obtainium atau APK yang diunduh). Laporan kerusakan juga menyertakan model ponsel.\n\nTidak pernah dikirim: akun, video, channel, pencarian, atau ID apa pun yang dapat mengidentifikasi Anda.\n\nAnda dapat mengubahnya kapan saja di Pengaturan → Statistik anonim.</string>
+    <string name="mobile_stats_prompt_yes">Boleh</string>
+    <string name="mobile_stats_prompt_no">Tidak, terima kasih</string>
+    <string name="mobile_stats_whats_sent">Apa yang dikirim?</string>
+    <string name="mobile_stats_crash_title">YouTube Neo mengalami kerusakan terakhir kali</string>
+    <string name="mobile_stats_crash_message">Kirim laporan kerusakan anonim? Isinya hanya lokasi kode, versi aplikasi dan Android, serta model ponsel — tidak ada akun, video, atau data pencarian.</string>
+    <string name="mobile_stats_crash_send">Kirim</string>
+    <string name="mobile_stats_crash_discard">Jangan kirim</string>
+
+    <!-- Halaman channel: urutkan + pencarian dalam channel -->
+    <string name="mobile_channel_search_hint">Cari di channel ini</string>
+    <string name="mobile_channel_search_close">Tutup pencarian</string>
+    <string name="mobile_channel_search_tab">Cari: %1$s</string>
+
+    <!-- Aksi transport notifikasi media -->
+    <string name="media_notification_previous">Sebelumnya</string>
+    <string name="media_notification_play">Putar</string>
+    <string name="media_notification_pause">Jeda</string>
+    <string name="media_notification_next">Berikutnya</string>
+
+    <!-- Cubit untuk zoom di pemutar lanskap -->
+    <string name="mobile_zoom_fit">Asli</string>
+
+    <!-- Bilah bawah Shorts / lain-lain -->
+    <string name="mobile_back">Kembali</string>
+    <string name="mobile_close">Tutup</string>
+    <string name="mobile_net_waiting">Menunggu koneksi…</string>
+    <string name="mobile_net_offline">Tidak ada koneksi internet</string>
+    <string name="mobile_load_error">Tidak dapat memuat konten. Periksa koneksi Anda, lalu coba lagi.</string>
+    <string name="mobile_net_reconnected">Terhubung kembali</string>
+    <string name="mobile_net_gave_up">Tidak dapat melanjutkan. Ketuk putar untuk mencoba lagi.</string>
+
+    <!-- Penyimpanan offline -->
+    <string name="mobile_offline_player_row">Simpan offline</string>
+    <string name="mobile_offline_title">Video tersimpan</string>
+    <string name="mobile_offline_back">Kembali</string>
+    <string name="mobile_offline_delete_all">Hapus semua</string>
+    <string name="mobile_offline_delete">Hapus</string>
+    <string name="mobile_offline_delete_one">Hapus \"%1$s\" dari perangkat ini?</string>
+    <string name="mobile_offline_delete_all_confirm">Hapus semua video tersimpan dari perangkat ini? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="mobile_offline_wifi_only">Unduh hanya melalui Wi-Fi</string>
+    <string name="mobile_offline_empty">Belum ada yang disimpan. Buka video, ketuk ikon roda gigi, buka Lainnya, lalu pilih Simpan offline.</string>
+    <string name="mobile_offline_usage">%1$s terpakai, %2$s kosong</string>
+    <string name="mobile_offline_status_saving">Menyimpan %1$d%% (%2$s dari %3$s). Ketuk untuk menjeda.</string>
+    <string name="mobile_offline_status_paused">Dijeda (%1$s tersimpan). Ketuk untuk melanjutkan.</string>
+    <string name="mobile_offline_status_failed">Tidak dapat menyimpan: %1$s Ketuk untuk mencoba lagi.</string>
+    <string name="mobile_offline_status_waiting">Menunggu koneksi. Ketuk untuk menjeda.</string>
+    <string name="mobile_offline_channel">Video tersimpan</string>
+    <string name="mobile_offline_saving">Menyimpan video</string>
+    <string name="mobile_offline_saved">Tersimpan untuk offline</string>
+    <string name="mobile_offline_cancel">Batal</string>
+    <string name="mobile_offline_already">Sudah tersimpan.</string>
+    <string name="mobile_offline_started">Penyimpanan dimulai. Temukan di Unduhan pada tab Anda.</string>
+    <string name="mobile_offline_started_wifi">Penyimpanan akan berjalan melalui Wi-Fi. Temukan di Unduhan pada tab Anda.</string>
+    <string name="mobile_offline_cant_live">Siaran langsung tidak dapat disimpan.</string>
+    <string name="mobile_offline_cant_generic">Video ini tidak dapat disimpan saat ini.</string>
+    <string name="mobile_offline_no_space">Ruang kosong tidak cukup.</string>
+    <string name="mobile_offline_damaged">Video tersimpan ini rusak. Hapus dari Video tersimpan lalu simpan kembali.</string>
+    <string name="mobile_offline_quality_title">Simpan untuk ditonton nanti</string>
+    <string name="mobile_offline_audio_only">Hanya audio</string>
+    <string name="mobile_offline_notice_title">Simpan untuk ditonton offline</string>
+    <string name="mobile_offline_notice_message">Video tersimpan disimpan di perangkat ini untuk penggunaan offline Anda sendiri, dalam kualitas yang Anda pilih. Video tersebut disimpan di penyimpanan privat aplikasi, tidak dapat dibagikan dari sini, dan akan dihapus jika Anda menghapus pemasangan aplikasi. Mohon hormati kreator: simpan hanya yang pantas Anda tonton secara normal. Sebagian video tidak dapat disimpan.</string>
+    <string name="mobile_offline_notice_save">Simpan</string>
+
+    <!-- Tayangkan ke TV -->
+    <string name="mobile_cast_play_on_tv">Putar di TV</string>
+    <string name="mobile_cast_playing_on">Memutar di %1$s</string>
+    <string name="mobile_cast_picker_title">Putar di…</string>
+    <string name="mobile_cast_searching">Mencari TV di Wi-Fi ini…</string>
+    <string name="mobile_cast_none_found">TV tidak ditemukan. Di TV, buka Pengaturan aplikasi TV &gt; Remote control dan aktifkan \"Tampilkan di daftar cast YouTube (DIAL)\". Kedua perangkat harus berada di Wi-Fi yang sama.</string>
+    <string name="mobile_cast_found">Pilih TV</string>
+    <string name="mobile_cast_enter_code">Masukkan kode TV</string>
+    <string name="mobile_cast_code_title">Kode TV</string>
+    <string name="mobile_cast_code_hint">Kode yang tampil di TV</string>
+    <string name="mobile_cast_code_steps">Di TV, buka Pengaturan aplikasi TV &gt; Remote control &gt; Tambah perangkat. Ketik kode yang tampil.</string>
+    <string name="mobile_cast_code_help">TV tidak terdaftar, atau tidak tersambung? Di TV, buka Pengaturan aplikasi TV &gt; Remote control &gt; Tambah perangkat, lalu ketuk Masukkan kode TV.</string>
+    <string name="mobile_cast_code_connect">Sambungkan</string>
+    <string name="mobile_cast_cancel">Batal</string>
+    <string name="mobile_cast_connecting">Menyambungkan ke %1$s…</string>
+    <string name="mobile_cast_tv_default">TV</string>
+    <string name="mobile_cast_error_unreachable">Tidak dapat menjangkau TV. Periksa apakah keduanya berada di Wi-Fi yang sama, atau sambungkan dengan kode TV.</string>
+    <string name="mobile_cast_error_no_app">TV menjawab tetapi layanan cast-nya tidak berjalan. Di TV, buka Pengaturan aplikasi TV &gt; Remote control dan aktifkan \"Tampilkan di daftar cast YouTube (DIAL)\", lalu coba lagi.</string>
+    <string name="mobile_cast_error_not_supported">Perangkat itu menjawab tetapi tidak menjalankan layanan cast TV. Pilih TV yang kompatibel, atau gunakan kode TV.</string>
+    <string name="mobile_cast_other_device">%1$s (tidak kompatibel)</string>
+    <string name="app_restore_desc" tools:ignore="UnusedResources">Cadangan ditemukan otomatis dari YouTubeNeoBackup dan folder cadangan lama. Anda juga dapat membuka ZIP cadangan dari pengelola berkas.</string>
+    <string name="mobile_cast_error_pairing">TV tidak menyelesaikan penyambungan. Sambungkan dengan kode TV sebagai gantinya (lihat di bawah).</string>
+    <string name="mobile_cast_error_code">Kode itu tidak diterima. Periksa kode di TV.</string>
+    <string name="mobile_cast_lost">Koneksi ke TV terputus</string>
+    <string name="mobile_cast_nothing_playing">Tidak ada yang diputar di TV</string>
+    <string name="mobile_cast_stop">Hentikan cast</string>
+    <string name="mobile_cast_play_here">Putar di ponsel ini</string>
+    <string name="mobile_cast_back">Kembali</string>
+    <string name="mobile_cast_play_pause">Putar atau jeda di TV</string>
+    <string name="mobile_cast_volume">Volume TV</string>
+    <string name="mobile_cast_unavailable">Sambungkan ke Wi-Fi untuk memutar di TV</string>
+
+    <!-- Label ponsel untuk sakelar fullscreen_mode -->
+    <string name="mobile_hide_system_bars">Sembunyikan bilah status dan navigasi</string>
+
+    <!-- Shell dan tab YouTube Neo -->
+    <string name="yn_back">Kembali</string>
+    <string name="yn_tab_home">Beranda</string>
+    <string name="yn_tab_shorts">Shorts</string>
+    <string name="yn_tab_subscriptions">Langganan</string>
+    <string name="yn_tab_you">Anda</string>
+    <string name="yn_sign_in">Masuk</string>
+    <string name="mobile_profile_title">Profil</string>
+    <string name="mobile_profile_manage">Kelola akun &amp; keluar</string>
+    <string name="mobile_profile_switch">Ganti akun</string>
+    <string name="yn_more">Opsi lainnya</string>
+    <string name="yn_subs_sign_in_prompt">Masuk untuk melihat pembaruan dari channel YouTube favorit Anda</string>
+    <string name="yn_subs_empty_title">Jangan lewatkan video baru</string>
+    <string name="yn_you_empty_title">Nikmati video favorit Anda</string>
+    <string name="yn_you_empty_body">Masuk untuk mengakses video yang Anda sukai atau simpan</string>
+    <string name="yn_you_accounts">Akun</string>
+    <string name="yn_you_signed_out">Belum masuk</string>
+    <string name="yn_you_sign_in_prompt">Masuk ke YouTube</string>
+    <string name="yn_you_history">Riwayat</string>
+    <string name="yn_you_playlists">Playlist</string>
+    <string name="yn_you_your_videos">Video Anda</string>
+    <string name="yn_you_downloads">Unduhan</string>
+    <string name="yn_you_notifications">Notifikasi</string>
+    <string name="yn_you_settings">Pengaturan</string>
+    <string name="yn_you_about">Tentang YouTube Neo</string>
+    <string name="yn_notifications_title">Notifikasi</string>
+    <string name="yn_notifications_empty">Belum ada notifikasi</string>
+    <string name="yn_history_title">Riwayat</string>
+    <string name="yn_playlists_title">Playlist</string>
+    <string name="yn_your_videos_title">Video Anda</string>
+    <string name="yn_downloads_unsupported">Unduhan tidak didukung di perangkat ini</string>
+    <string name="yn_all_subscriptions">Semua langganan</string>
+    <string name="yn_subs_all_link">Semua</string>
+    <string name="yn_subs_sort_relevant">Paling relevan</string>
+    <string name="yn_subs_filter_all">Semua</string>
+    <string name="yn_subs_filter_today">Hari ini</string>
+    <string name="yn_subs_filter_videos">Video</string>
+    <string name="yn_subs_filter_shorts">Shorts</string>
+    <string name="yn_subs_filter_live">Live</string>
+    <string name="yn_subs_filter_podcast">Podcast</string>
+    <string name="yn_subs_filter_empty">Tidak ada video untuk filter ini</string>
+    <string name="yn_all_subs_search_hint">Telusuri channel</string>
+    <string name="yn_all_subs_search_clear">Hapus pencarian</string>
+    <string name="yn_all_subs_empty">Belum ada channel yang Anda ikuti</string>
+    <string name="yn_all_subs_no_results">Channel tidak ditemukan</string>
+    <string name="yn_all_subs_error">Tidak dapat memuat langganan</string>
+    <string name="yn_all_subs_retry">Coba lagi</string>
+    <string name="yn_all_subs_sign_in_prompt">Masuk untuk melihat semua channel yang Anda ikuti</string>
+    <string name="yn_hello_world">Halo Dunia!</string>
+</resources>

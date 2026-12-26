@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="YnPillButton" parent="YnPillButtonBase">
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="YnChannelTabText" parent="YnChannelTabTextBase">
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <style name="YnBorderlessIconButton" parent="YnBorderlessIconButtonBase">
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+    </style>
+</resources>

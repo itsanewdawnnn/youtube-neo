@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Default (light-mode) brand tokens. Android picks values/ when no -night
+    qualifier matches, i.e. when the system is in light mode (or the user
+    forced "Light" via the in-app Theme setting). The dark variants live in
+    values-night/colors.xml and were the alpha2/alpha3 defaults.
+
+    Use these tokens in layouts and themes; the mobile_* aliases below keep
+    older layout references working unchanged.
+-->
+<resources>
+    <color name="brand_primary">#FFFFFFFF</color>
+    <color name="brand_primary_dark">#FFE0E0E0</color>
+    <color name="brand_on_primary">#FF000000</color>
+    <color name="brand_accent">#FFFF0000</color>
+
+    <!-- YouTube Neo design tokens. -->
+    <color name="yn_control_accent">#FF065FD4</color>
+    <color name="yn_accent">@color/yn_control_accent</color>
+    <color name="yn_chip_selected">#FF0F0F0F</color>
+    <color name="yn_chip_selected_text">#FFFFFFFF</color>
+    <color name="yn_nav_selected">#FF0F0F0F</color>
+    <color name="yn_nav_unselected">#FF606060</color>
+    <color name="yn_signin_button">#FF065FD4</color>
+    <color name="yn_signin_button_text">#FFFFFFFF</color>
+    <color name="yn_link">#FF065FD4</color>
+
+    <color name="mobile_background">@color/brand_primary</color>
+    <color name="mobile_surface">#FFF9F9F9</color>
+    <color name="mobile_primary">@color/brand_primary</color>
+    <color name="mobile_accent">@color/yn_control_accent</color>
+    <color name="mobile_text_primary">@color/brand_on_primary</color>
+    <color name="mobile_text_secondary">#FF555555</color>
+
+    <color name="mobile_divider">#1F000000</color>
+    <color name="mobile_thumbnail_placeholder">#FFE0E0E0</color>
+
+    <!-- Dim behind a bottom-sheet sub-dialog. Theme-independent (same in light/night). -->
+    <color name="mobile_scrim">#99000000</color>
+
+    <!-- Channel page: sort chips + playlist-card stack strips. -->
+    <color name="mobile_chip_background">#FFEDEDED</color>
+    <color name="mobile_playlist_stack_back">#FFC4C4C4</color>
+    <color name="mobile_playlist_stack_front">#FF9E9E9E</color>
+
+    <color name="mobile_dialog_background">#FFFFFFFF</color>
+    <color name="mobile_modern_sheet">#FFF9F9F9</color>
+
+    <!-- Modern player playback-speed panel (theme-aware version of the dark reference sheet). -->
+    <color name="mobile_speed_chip">#FFEDEDED</color>
+    <color name="mobile_speed_chip_selected">#FFC9C9C9</color>
+    <color name="mobile_speed_track">#33000000</color>
+</resources>

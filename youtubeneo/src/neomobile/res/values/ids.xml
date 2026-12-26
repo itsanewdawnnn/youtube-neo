@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Modern player sheet row that opens the app's Settings screen. -->
+    <item name="action_mobile_app_settings" type="id" />
+    <item name="action_mobile_audio_track" type="id" />
+    <item name="action_mobile_audio_track_item" type="id" />
+    <!-- Modern player sheet row that opens the second level of rarely used actions. -->
+    <item name="action_mobile_more" type="id" />
+    <!-- Back row at the top of the player sheet's "More" list. -->
+    <item name="action_mobile_back" type="id" />
+    <!-- Modern player sheet row: save the current video for offline viewing. -->
+    <item name="action_mobile_save_offline" type="id" />
+    <!-- Modern player sheet row: send the video to a compatible TV ("Play on TV"). -->
+    <item name="action_mobile_play_on_tv" type="id" />
+    <item name="action_mobile_quality" type="id" />
+    <item name="action_mobile_sleep_timer" type="id" />
+</resources>

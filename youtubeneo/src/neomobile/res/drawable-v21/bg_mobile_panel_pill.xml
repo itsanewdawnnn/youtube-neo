@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pill behind the portrait player's action buttons and Comments card (theme-aware). -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/mobile_divider">
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="18dp" />
+            <solid android:color="@color/mobile_chip_background" />
+        </shape>
+    </item>
+</ripple>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Shorts action rail, like m.youtube.com/shorts: only Like (heart), Comments and Share,
+    stacked at the bottom-right of the video. Counts / the "Share" label sit under each icon.
+    The channel avatar + Subscribe moved to the bottom-left info block (mobile_shorts_info_bar).
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="56dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <ImageView
+            android:id="@+id/mobile_shorts_like_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_shorts_rail_like"
+            android:background="@drawable/bg_borderless_feedback"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/mobile_player_like" />
+
+        <TextView
+            android:id="@+id/mobile_shorts_like_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:shadowColor="@android:color/black"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:text="" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <ImageView
+            android:id="@+id/mobile_shorts_comments_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_shorts_comments"
+            android:background="@drawable/bg_borderless_feedback"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/mobile_player_comments" />
+
+        <TextView
+            android:id="@+id/mobile_shorts_comments_count"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:shadowColor="@android:color/black"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:text="" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <ImageView
+            android:id="@+id/mobile_shorts_share_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_shorts_rail_share"
+            android:background="@drawable/bg_borderless_feedback"
+            android:clickable="true"
+            android:focusable="true"
+            android:contentDescription="@string/mobile_player_share" />
+
+        <TextView
+            android:id="@+id/mobile_shorts_share_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-8dp"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:shadowColor="@android:color/black"
+            android:shadowDx="0"
+            android:shadowDy="1"
+            android:shadowRadius="3"
+            android:background="@drawable/bg_borderless_feedback"
+            android:clickable="true"
+            android:focusable="true"
+            android:text="@string/mobile_player_share" />
+    </LinearLayout>
+
+</LinearLayout>

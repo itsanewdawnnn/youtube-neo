@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    YouTube Neo root shell: top app bar + tab content + bottom navigation
+    (Home, Shorts, Subscriptions, You). Matches the YouTube phone layout:
+    brand left; cast, notifications and search on the right.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/mobile_background">
+
+    <!-- Top app bar -->
+    <LinearLayout
+        android:id="@+id/yn_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/mobile_background"
+        android:paddingEnd="4dp">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_topbar_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_back"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/yn_back"
+            android:background="?android:attr/selectableItemBackground"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/yn_topbar_accounts"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_marginStart="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="10dp"
+            android:background="@drawable/bg_yn_accounts_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/yn_you_accounts"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="15sp" />
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/ic_yn_chevron"
+                android:rotation="90"
+                app:tint="@color/mobile_text_primary"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_topbar_brand"
+            android:layout_width="26dp"
+            android:layout_height="18.2dp"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="6dp"
+            android:src="@drawable/ic_brand_logo"
+            android:contentDescription="@null" />
+
+        <TextView
+            android:id="@+id/yn_topbar_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="8dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="@string/app_name"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_btn_cast"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_cast"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_cast_play_on_tv"
+            android:background="?android:attr/selectableItemBackground"
+            android:visibility="gone" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_btn_notifications"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_bell"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/yn_notifications_title"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_btn_search"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_search"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_search_hint"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/yn_btn_settings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_settings_outline"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/yn_you_settings"
+            android:background="?android:attr/selectableItemBackground"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Tab content: MobileBrowseFragment (Home/Shorts/Subscriptions) or YouTabFragment -->
+    <FrameLayout
+        android:id="@+id/mobile_browse_root"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Mini-player sits above the bottom navigation (E-34). -->
+    <FrameLayout
+        android:id="@+id/yn_mini_player_host"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <!-- Bottom navigation (48dp: same height as the YouTube Original app bar, see E-66). -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:background="@color/mobile_background">
+
+        <LinearLayout
+            android:id="@+id/yn_tab_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/yn_tab_home_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_home_outline"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/yn_tab_home_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/yn_tab_home"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_tab_shorts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/yn_tab_shorts_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_yn_shorts"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/yn_tab_shorts_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/yn_tab_shorts"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_tab_subscriptions"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/yn_tab_subs_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_subs_outline"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/yn_tab_subs_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/yn_tab_subscriptions"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_tab_you"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/yn_tab_you_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_you_outline"
+                android:contentDescription="@null" />
+            <TextView
+                android:id="@+id/yn_tab_you_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/yn_tab_you"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    </LinearLayout>
+</FrameLayout>

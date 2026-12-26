@@ -1,0 +1,1187 @@
+package com.youtubeneo.app.common.exoplayer.selector;
+
+import android.content.Context;
+import android.media.MediaCodecList;
+import android.media.MediaFormat;
+import android.os.Build;
+import android.text.TextUtils;
+import android.util.Pair;
+
+import com.google.android.exoplayer2.Format;
+import com.google.android.exoplayer2.audio.AudioCapabilities;
+import com.google.android.exoplayer2.source.TrackGroup;
+import com.google.android.exoplayer2.source.TrackGroupArray;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector.Parameters;
+import com.google.android.exoplayer2.trackselection.DefaultTrackSelector.SelectionOverride;
+import com.google.android.exoplayer2.trackselection.TrackSelection;
+import com.google.android.exoplayer2.trackselection.TrackSelection.Definition;
+import com.google.android.exoplayer2.util.MimeTypes;
+import com.youtubeneo.sharedutils.helpers.Helpers;
+import com.youtubeneo.sharedutils.mylogger.Log;
+import com.youtubeneo.app.common.exoplayer.selector.track.AudioTrack;
+import com.youtubeneo.app.common.exoplayer.selector.track.MediaTrack;
+import com.youtubeneo.app.common.exoplayer.selector.track.VideoTrack;
+import com.youtubeneo.app.common.exoplayer.versions.selector.RestoreTrackSelector;
+import com.youtubeneo.app.common.exoplayer.versions.selector.RestoreTrackSelector.TrackSelectorCallback;
+import com.youtubeneo.app.common.prefs.PlayerData;
+import com.youtubeneo.app.common.prefs.PlayerTweaksData;
+import com.youtubeneo.app.common.utils.Utils;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
+
+public class TrackSelectorManager implements TrackSelectorCallback {
+    private final Context mContext;
+    public static final int RENDERER_INDEX_UNKNOWN = -1;
+    public static final int RENDERER_INDEX_VIDEO = 0;
+    public static final int RENDERER_INDEX_AUDIO = 1;
+    public static final int RENDERER_INDEX_SUBTITLE = 2;
+    private static final String TAG = TrackSelectorManager.class.getSimpleName();
+    private static final String DEFAULT_LANGUAGE = "original"; // original, descriptive, dubbed, secondary
+    private final Map<String, Integer> mBlacklist = new HashMap<>();
+    private boolean mIsShortsMode;
+
+    private DefaultTrackSelector mTrackSelector;
+
+    private final Renderer[] mRenderers = new Renderer[3];
+    private final MediaTrack[] mSelectedTracks = new MediaTrack[3];
+    private boolean mIsMergedSource;
+    private boolean mIsVideoTrackDisabled;
+
+    public TrackSelectorManager(Context context) {
+        mContext = context.getApplicationContext();
+    }
+
+    public synchronized void invalidate() {
+        Arrays.fill(mRenderers, null);
+    }
+
+    public synchronized void invalidateForNewSource() {
+        invalidate();
+        if (mTrackSelector != null) {
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                    .clearSelectionOverrides(RENDERER_INDEX_VIDEO)
+                    .clearSelectionOverrides(RENDERER_INDEX_AUDIO)
+                    .clearSelectionOverrides(RENDERER_INDEX_SUBTITLE));
+        }
+    }
+
+    public synchronized void setVideoTrackEnabled(boolean enabled) {
+        mIsVideoTrackDisabled = !enabled;
+        if (mTrackSelector != null) {
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                    .setRendererDisabled(RENDERER_INDEX_VIDEO, !enabled));
+        }
+    }
+
+    /**
+     * Shows the selection dialog for a given renderer.
+     * @param rendererIndex The index of the renderer. <br/>
+     *                      One of the {@link #RENDERER_INDEX_VIDEO}, {@link #RENDERER_INDEX_AUDIO}, {@link #RENDERER_INDEX_SUBTITLE}
+     */
+    private Set<MediaTrack> getAvailableTracks(int rendererIndex) {
+        if (mRenderers[rendererIndex] == null) {
+            return null;
+        }
+
+        return mRenderers[rendererIndex].sortedTracks;
+    }
+
+    /**
+     * Creates renderer structure.
+     * @param rendererIndex The index of the renderer. <br/>
+     *                      One of the {@link #RENDERER_INDEX_VIDEO}, {@link #RENDERER_INDEX_AUDIO}, {@link #RENDERER_INDEX_SUBTITLE}
+     * @param groups supplied externally from {@link RestoreTrackSelector}
+     * @param parameters supplied externally from {@link RestoreTrackSelector}
+     */
+    private void initRenderer(int rendererIndex, TrackGroupArray groups, Parameters parameters) {
+        Renderer cached = mRenderers[rendererIndex];
+        if (cached != null && cached.trackGroups == groups && cached.mediaTracks != null) {
+            cached.isDisabled = parameters.getRendererDisabled(rendererIndex);
+            return;
+        }
+
+        initTrackGroups(rendererIndex, groups, parameters);
+        initMediaTracks(rendererIndex);
+    }
+
+    private void initTrackGroups(int rendererIndex, TrackGroupArray trackGroups, Parameters parameters) {
+        Renderer renderer = new Renderer();
+        mRenderers[rendererIndex] = renderer;
+
+        renderer.trackGroups = trackGroups;
+        renderer.isDisabled = parameters.getRendererDisabled(rendererIndex);
+    }
+
+    private void initMediaTracks(int rendererIndex) {
+        if (mRenderers[rendererIndex] == null) {
+            return;
+        }
+
+        Renderer renderer = mRenderers[rendererIndex];
+        renderer.mediaTracks = new MediaTrack[renderer.trackGroups.length][];
+        // Fix for java.util.ConcurrentModificationException inside of:
+        // com.youtubeneo.app.common.exoplayer.selector.ExoFormatItem.from (ExoFormatItem.java:44)
+        // Won't help: renderer.sortedTracks = Collections.synchronizedSortedSet(new TreeSet<>(new MediaTrackFormatComparator()));
+        SortedSet<MediaTrack> sortedTracks = new TreeSet<>(new MediaTrackFormatComparator());
+
+        // AUTO OPTION: add disable track option
+        MediaTrack noMediaTrack = MediaTrack.forRendererIndex(rendererIndex);
+        // Temporal selection.
+        // Real selection will be override later on setSelection() routine.
+        noMediaTrack.isSelected = true;
+        sortedTracks.add(noMediaTrack);
+        renderer.selectedTrack = noMediaTrack;
+
+        //if (rendererIndex == RENDERER_INDEX_SUBTITLE) {
+        //    // AUTO OPTION: add disable subs option
+        //    MediaTrack noSubsTrack = MediaTrack.forRendererIndex(rendererIndex);
+        //    // Temporal selection.
+        //    // Real selection will be override later on setSelection() routine.
+        //    noSubsTrack.isSelected = true;
+        //    sortedTracks.add(noSubsTrack);
+        //    renderer.selectedTrack = noSubsTrack;
+        //} else if (rendererIndex == RENDERER_INDEX_AUDIO) {
+        //    MediaTrack noAudioTrack = MediaTrack.forRendererIndex(rendererIndex);
+        //    noAudioTrack.isSelected = true;
+        //    sortedTracks.add(noAudioTrack);
+        //    renderer.selectedTrack = noAudioTrack;
+        //} else if (rendererIndex == RENDERER_INDEX_VIDEO) {
+        //    MediaTrack noVideoTrack = MediaTrack.forRendererIndex(rendererIndex);
+        //    noVideoTrack.isSelected = true;
+        //    sortedTracks.add(noVideoTrack);
+        //    renderer.selectedTrack = noVideoTrack;
+        //}
+
+        for (int groupIndex = 0; groupIndex < renderer.trackGroups.length; groupIndex++) {
+            TrackGroup group = renderer.trackGroups.get(groupIndex);
+            renderer.mediaTracks[groupIndex] = new MediaTrack[group.length];
+
+            for (int trackIndex = 0; trackIndex < group.length; trackIndex++) {
+                Format format = group.getFormat(trackIndex);
+
+                MediaTrack mediaTrack = MediaTrack.forRendererIndex(rendererIndex);
+                mediaTrack.format = format;
+                mediaTrack.groupIndex = groupIndex;
+                mediaTrack.trackIndex = trackIndex;
+
+                // Shorts must always use the original audio: hide dubbed and descriptive tracks
+                // from selection so they can never be chosen automatically or manually.
+                if (rendererIndex == RENDERER_INDEX_AUDIO && mIsShortsMode
+                        && isDubbedOrDescriptiveLanguage(format.language)) {
+                    continue;
+                }
+
+                if (!isTrackUnique(mediaTrack)) {
+                    continue;
+                }
+
+                if (!PlayerTweaksData.instance(mContext).isAllFormatsUnlocked() && !Utils.isFormatSupported(mediaTrack)) {
+                    continue;
+                }
+
+                // Selected track or not will be decided later in setSelection() routine
+
+                renderer.mediaTracks[groupIndex][trackIndex] = mediaTrack;
+                sortedTracks.add(mediaTrack);
+            }
+        }
+
+        // Late assign to fix ConcurrentModificationException
+        renderer.sortedTracks = sortedTracks;
+
+        mBlacklist.clear();
+    }
+
+    /**
+     * We need to circle through the tracks to remove previously selected marks
+     */
+    private void setSelection(int rendererIndex, int trackGroupIndex, int... trackIndexes) {
+        if (mRenderers[rendererIndex] == null) {
+            return;
+        }
+
+        // Adaptive selection should be disabled in RestoreTrackSelector (e.g trackIndexes.length == 1)
+
+        // We need to circle through the tracks to remove previously selected marks.
+
+        Renderer renderer = mRenderers[rendererIndex];
+        renderer.selectedTrack = null;
+        for (int groupIndex = 0; groupIndex < renderer.mediaTracks.length; groupIndex++) {
+            MediaTrack[] trackGroup = renderer.mediaTracks[groupIndex];
+
+            if (trackGroup == null) {
+                continue;
+            }
+
+            for (int trackIndex = 0; trackIndex < trackGroup.length; trackIndex++) {
+                MediaTrack mediaTrack = trackGroup[trackIndex];
+
+                if (mediaTrack == null) {
+                    continue;
+                }
+
+                mediaTrack.isSelected = groupIndex == trackGroupIndex && Helpers.equalsAny(trackIndex, trackIndexes) && !renderer.isDisabled;
+
+                if (mediaTrack.isSelected) {
+                    renderer.selectedTrack = mediaTrack;
+                }
+            }
+        }
+
+        // Special handling for tracks with auto option
+        MediaTrack noMediaTrack = renderer.sortedTracks.first();
+        noMediaTrack.isSelected = renderer.selectedTrack == null;
+        renderer.isDisabled = renderer.selectedTrack == null;
+        renderer.selectedTrack = renderer.selectedTrack == null ? noMediaTrack : renderer.selectedTrack;
+
+        //// Special handling for tracks with auto option
+        //if (rendererIndex == RENDERER_INDEX_SUBTITLE && renderer.selectedTrack == null) { // no subs selected
+        //    MediaTrack noSubsTrack = renderer.sortedTracks.first();
+        //    noSubsTrack.isSelected = true;
+        //    renderer.selectedTrack = noSubsTrack;
+        //} else if (rendererIndex == RENDERER_INDEX_AUDIO && renderer.selectedTrack == null) { // no audio selected
+        //    MediaTrack noAudioTrack = renderer.sortedTracks.first();
+        //    noAudioTrack.isSelected = true;
+        //    renderer.selectedTrack = noAudioTrack;
+        //    renderer.isDisabled = true;
+        //} else if (rendererIndex == RENDERER_INDEX_VIDEO && renderer.selectedTrack == null) { // no video selected
+        //    MediaTrack noVideoTrack = renderer.sortedTracks.first();
+        //    noVideoTrack.isSelected = true;
+        //    renderer.selectedTrack = noVideoTrack;
+        //    renderer.isDisabled = true;
+        //}
+    }
+
+    private void enableAutoSelection(int rendererIndex) {
+        mRenderers[rendererIndex].isDisabled = false;
+        mRenderers[rendererIndex].selectedTrack = null;
+    }
+
+    public synchronized Set<MediaTrack> getVideoTracks() {
+        return getAvailableTracks(RENDERER_INDEX_VIDEO);
+    }
+
+    public synchronized Set<MediaTrack> getAudioTracks() {
+        return getAvailableTracks(RENDERER_INDEX_AUDIO);
+    }
+
+    public synchronized Set<MediaTrack> getSubtitleTracks() {
+        return getAvailableTracks(RENDERER_INDEX_SUBTITLE);
+    }
+
+    private Pair<Definition, MediaTrack> createSelection(TrackGroupArray groups, MediaTrack selectedTrack) {
+        if (selectedTrack == null) {
+            Log.e(TAG, "Can't create selection. Selected track is null.");
+            return null;
+        }
+
+        if (mRenderers[selectedTrack.rendererIndex] == null) {
+            Log.e(TAG, "Can't create selection. Renderer isn't initialized.");
+            return null;
+        }
+
+        Pair<Definition, MediaTrack> definitionPair = null;
+
+        MediaTrack matchedTrack = findBestMatch(selectedTrack);
+
+        // Explicit audio match failed (e.g. a track that is not present in this video).
+        // Never silence the player: use the best compatible track instead.
+        if (matchedTrack.groupIndex == -1 && selectedTrack instanceof AudioTrack) {
+            MediaTrack fallback = findBestDefaultAudioTrack(mRenderers[selectedTrack.rendererIndex].mediaTracks);
+            if (fallback != null) {
+                matchedTrack = fallback;
+            }
+        }
+
+        if (matchedTrack.groupIndex != -1) {
+            Definition definition = new Definition(groups.get(matchedTrack.groupIndex), matchedTrack.trackIndex);
+            definitionPair = new Pair<>(definition, matchedTrack);
+            setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
+        } else {
+            Log.e(TAG, "Can't create selection. No match for the track %s", selectedTrack);
+        }
+
+        return definitionPair;
+    }
+
+    private Pair<Definition, MediaTrack> createRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params) {
+        initRenderer(rendererIndex, groups, params);
+
+        if (params.getRendererDisabled(rendererIndex)) {
+            return null;
+        }
+
+        if (mSelectedTracks[rendererIndex] == null || params.hasSelectionOverride(rendererIndex, groups)) {
+            return null;
+        }
+
+        return createSelection(groups, mSelectedTracks[rendererIndex]);
+    }
+
+    /**
+     * Automatic/best-audio selection applies to the default audio track (NO_AUDIO, format null),
+     * to codec-less audio presets, and to every audio selection while in Shorts mode (Shorts must
+     * always use original audio, never a saved/dubbed track).
+     */
+    static boolean shouldUseBestAudioSelection(MediaTrack originTrack, boolean shortsMode) {
+        if (!(originTrack instanceof AudioTrack)) {
+            return false;
+        }
+        return shortsMode || originTrack.format == null || originTrack.format.id == null;
+    }
+
+    private void updateRendererSelection(int rendererIndex, TrackGroupArray groups, Parameters params, Definition definition) {
+        initRenderer(rendererIndex, groups, params);
+
+        definition = getOverride(rendererIndex, groups, params, definition);
+        
+        setSelection(rendererIndex, groups.indexOf(definition.group), definition.tracks);
+    }
+
+    private Definition getOverride(int rendererIndex, TrackGroupArray rendererTrackGroups, Parameters params, Definition original) {
+        Definition definition = original;
+
+        if (params.hasSelectionOverride(rendererIndex, rendererTrackGroups)) {
+            SelectionOverride override = params.getSelectionOverride(rendererIndex, rendererTrackGroups);
+
+            if (override != null) {
+                definition = new TrackSelection.Definition(
+                                rendererTrackGroups.get(override.groupIndex),
+                                override.tracks,
+                                override.reason,
+                                override.data);
+            }
+        }
+
+        return definition;
+    }
+
+    @Override
+    public synchronized Pair<Definition, MediaTrack> onSelectVideoTrack(TrackGroupArray groups, Parameters params) {
+        return createRendererSelection(RENDERER_INDEX_VIDEO, groups, params);
+    }
+
+    @Override
+    public synchronized Pair<Definition, MediaTrack> onSelectAudioTrack(TrackGroupArray groups, Parameters params) {
+        return createRendererSelection(RENDERER_INDEX_AUDIO, groups, params);
+    }
+
+    @Override
+    public synchronized Pair<Definition, MediaTrack> onSelectSubtitleTrack(TrackGroupArray groups, Parameters params) {
+        return createRendererSelection(RENDERER_INDEX_SUBTITLE, groups, params);
+    }
+
+    @Override
+    public synchronized void updateVideoTrackSelection(TrackGroupArray groups, Parameters params, Definition definition) {
+        updateRendererSelection(RENDERER_INDEX_VIDEO, groups, params, definition);
+    }
+
+    @Override
+    public synchronized void updateAudioTrackSelection(TrackGroupArray groups, Parameters params, Definition definition) {
+        updateRendererSelection(RENDERER_INDEX_AUDIO, groups, params, definition);
+    }
+
+    @Override
+    public synchronized void updateSubtitleTrackSelection(TrackGroupArray groups, Parameters params, Definition definition) {
+        updateRendererSelection(RENDERER_INDEX_SUBTITLE, groups, params, definition);
+    }
+
+    /**
+     * Best default audio track: the highest quality stream the device can actually decode and
+     * route, without DRC (compressed dynamics), with the best language available. Shorts always
+     * stay on the original (non-dubbed, non-descriptive) track and ignore UI language preferences.
+     */
+    private MediaTrack findBestDefaultAudioTrack(MediaTrack[][] groups) {
+        if (groups == null) {
+            return null;
+        }
+
+        // Prefer a track the device can decode, without range compression, and never a known
+        // dubbed/descriptive track for Shorts. Fall back step by step so audio is never silenced
+        // just because a decoder probe or a DRC variant is unavailable.
+        List<MediaTrack> candidates = collectAudioCandidates(groups, true, false);
+        if (candidates.isEmpty()) {
+            candidates = collectAudioCandidates(groups, false, false);
+        }
+        if (candidates.isEmpty()) {
+            candidates = collectAudioCandidates(groups, false, true);
+        }
+        if (candidates.isEmpty()) {
+            return null;
+        }
+
+        if (!mIsShortsMode) {
+            // Long videos: honour an explicitly saved audio language.
+            String preferredLanguage = fixLangCode(PlayerData.instance(mContext).getAudioLanguage());
+            if (!TextUtils.isEmpty(preferredLanguage)) {
+                List<MediaTrack> sameLanguage = new ArrayList<>();
+                for (MediaTrack track : candidates) {
+                    if (Helpers.startsWith(track.format.language, preferredLanguage)) {
+                        sameLanguage.add(track);
+                    }
+                }
+                if (!sameLanguage.isEmpty()) {
+                    candidates = sameLanguage;
+                }
+            }
+        }
+
+        // Original-language preference for Shorts (always) and for long videos without an
+        // explicit language choice. Unknown metadata is handled as "unmarked" instead of
+        // falling back to a labelled translated/dubbed track.
+        boolean preferOriginal = mIsShortsMode || TextUtils.isEmpty(fixLangCode(PlayerData.instance(mContext).getAudioLanguage()));
+        if (preferOriginal) {
+            List<MediaTrack> originals = new ArrayList<>();
+            for (MediaTrack track : candidates) {
+                if (isOriginalLanguage(track.format.language)) {
+                    originals.add(track);
+                }
+            }
+            if (!originals.isEmpty()) {
+                candidates = originals;
+            } else {
+                List<MediaTrack> unmarked = new ArrayList<>();
+                for (MediaTrack track : candidates) {
+                    if (isUnmarkedLanguage(track.format.language)) {
+                        unmarked.add(track);
+                    }
+                }
+                if (!unmarked.isEmpty()) {
+                    candidates = unmarked;
+                }
+            }
+        }
+
+        int maxChannels = getMaxChannelCount();
+        if (maxChannels <= 0) {
+            maxChannels = 2; // unknown capabilities: stay with the safe stereo baseline
+        }
+        List<MediaTrack> compatible = new ArrayList<>();
+        for (MediaTrack track : candidates) {
+            if (track.format.channelCount <= 0 || track.format.channelCount <= maxChannels) {
+                compatible.add(track);
+            }
+        }
+        if (!compatible.isEmpty()) {
+            candidates = compatible;
+        }
+
+        MediaTrack best = null;
+        for (MediaTrack track : candidates) {
+            if (isBetterAudio(track, best, maxChannels)) {
+                best = track;
+            }
+        }
+        return best;
+    }
+
+    private List<MediaTrack> collectAudioCandidates(MediaTrack[][] groups, boolean requireDecoder,
+                                                    boolean allowDrc) {
+        List<MediaTrack> result = new ArrayList<>();
+        for (MediaTrack[] group : groups) {
+            if (group == null) {
+                continue;
+            }
+            for (MediaTrack track : group) {
+                if (track == null || track.format == null || hasPlaybackGlitch(track)) {
+                    continue;
+                }
+                if (!allowDrc && TrackSelectorUtil.isDrc(track.format)) {
+                    continue;
+                }
+                if (mIsShortsMode && isDubbedOrDescriptiveLanguage(track.format.language)) {
+                    continue;
+                }
+                if (requireDecoder && !isAudioDecoderAvailable(track.format)) {
+                    continue;
+                }
+                result.add(track);
+            }
+        }
+        return result;
+    }
+
+    private static boolean isBetterAudio(MediaTrack candidate, MediaTrack current, int maxChannels) {
+        if (current == null) {
+            return true;
+        }
+        Format c = candidate.format;
+        Format b = current.format;
+        return isBetterAudioQuality(
+                c.channelCount, c.sampleRate, c.bitrate, c.codecs,
+                b.channelCount, b.sampleRate, b.bitrate, b.codecs);
+    }
+
+    /**
+     * Quality order for compatible audio tracks: channels, sample rate, codec-weighted bitrate,
+     * then codec preference. This avoids picking a stream only because its nominal bitrate is
+     * higher (e.g. low-efficiency codec, DRC variant, wrong language or unsupported surround).
+     */
+    static boolean isBetterAudioQuality(int channels, int sampleRate, int bitrate, String codecs,
+                                        int bestChannels, int bestSampleRate, int bestBitrate, String bestCodecs) {
+        int cChannels = channels > 0 ? channels : 2;
+        int bChannels = bestChannels > 0 ? bestChannels : 2;
+        if (cChannels != bChannels) {
+            return cChannels > bChannels;
+        }
+        if (sampleRate != bestSampleRate) {
+            return sampleRate > bestSampleRate;
+        }
+        double cScore = effectiveBitrate(bitrate, codecs);
+        double bScore = effectiveBitrate(bestBitrate, bestCodecs);
+        if (cScore != bScore) {
+            return cScore > bScore;
+        }
+        return codecRank(codecs) > codecRank(bestCodecs);
+    }
+
+    private static double effectiveBitrate(int bitrate, String codecs) {
+        if (bitrate <= 0) {
+            return 0;
+        }
+        return bitrate * codecEfficiency(codecs);
+    }
+
+    private static double codecEfficiency(String codecs) {
+        String lower = codecs != null ? codecs.toLowerCase() : "";
+        if (lower.contains("opus")) {
+            return 1.15;
+        }
+        if (lower.contains("flac")) {
+            return 1.5;
+        }
+        if (lower.contains("vorbis")) {
+            return 1.0;
+        }
+        if (lower.contains("mp4a") || lower.contains("aac")) {
+            return 1.0;
+        }
+        if (lower.contains("ec-3") || lower.contains("ac-3") || lower.contains("eac3") || lower.contains("ac3")) {
+            return 1.0;
+        }
+        if (lower.contains("mp3")) {
+            return 0.9;
+        }
+        return 1.0;
+    }
+
+    private static int codecRank(String codecs) {
+        String lower = codecs != null ? codecs.toLowerCase() : "";
+        if (lower.contains("flac")) {
+            return 5;
+        }
+        if (lower.contains("opus")) {
+            return 4;
+        }
+        if (lower.contains("mp4a") || lower.contains("aac")) {
+            return 3;
+        }
+        if (lower.contains("vorbis")) {
+            return 2;
+        }
+        if (lower.contains("ec-3") || lower.contains("ac-3") || lower.contains("eac3") || lower.contains("ac3")) {
+            return 1;
+        }
+        return 0;
+    }
+
+    private int getMaxChannelCount() {
+        try {
+            return AudioCapabilities.getCapabilities(mContext).getMaxChannelCount();
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /**
+     * YouTube marks translated/described tracks in the format language: e.g.
+     * "en (original)", "id (dubbed-auto)", "en (descriptive)".
+     */
+    public static boolean isDubbedOrDescriptiveLanguage(String language) {
+        if (TextUtils.isEmpty(language)) {
+            return false;
+        }
+        String lower = language.toLowerCase();
+        return lower.contains("dubbed") || lower.contains("descriptive")
+                || lower.contains("secondary") || lower.contains("translated")
+                || lower.contains("translation") || lower.contains("audio description")
+                || lower.contains("auto dub") || lower.contains("auto-dub");
+    }
+
+    public static boolean isOriginalLanguage(String language) {
+        if (TextUtils.isEmpty(language)) {
+            return false;
+        }
+        return language.toLowerCase().contains("original");
+    }
+
+    /**
+     * Language metadata without any YouTube audio-content marker, e.g. "en" or null. This is
+     * common for older/single-track formats or incomplete player responses.
+     */
+    public static boolean isUnmarkedLanguage(String language) {
+        return TextUtils.isEmpty(language) || !language.contains("(");
+    }
+
+    /** True when this device has a platform decoder for the audio format. */
+    private static boolean isAudioDecoderAvailable(Format format) {
+        if (format == null) {
+            return false;
+        }
+        if (Build.VERSION.SDK_INT < 21) {
+            // Can't probe MediaCodecList on old devices; let the renderer decide.
+            return true;
+        }
+        String mime = format.sampleMimeType;
+        if (mime == null || !mime.startsWith("audio/")
+                || "audio/webm".equals(mime) || "audio/mp4".equals(mime)) {
+            mime = MimeTypes.getAudioMediaMimeType(format.codecs);
+        }
+        if (mime == null) {
+            return false;
+        }
+        try {
+            MediaFormat probe = new MediaFormat();
+            probe.setString(MediaFormat.KEY_MIME, mime);
+            probe.setInteger(MediaFormat.KEY_SAMPLE_RATE, format.sampleRate > 0 ? format.sampleRate : 48000);
+            probe.setInteger(MediaFormat.KEY_CHANNEL_COUNT, format.channelCount > 0 ? format.channelCount : 2);
+            return new MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(probe) != null;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public synchronized void selectTrack(MediaTrack track) {
+        if (track == null) {
+            return;
+        }
+
+        int rendererIndex = track.rendererIndex;
+
+        if (rendererIndex < 0 || rendererIndex >= mRenderers.length) {
+            return;
+        }
+
+        mSelectedTracks[rendererIndex] = track;
+
+        if (rendererIndex == RENDERER_INDEX_VIDEO && mIsVideoTrackDisabled) {
+            if (mRenderers[rendererIndex] != null) {
+                mRenderers[rendererIndex].isDisabled = true;
+            }
+            return;
+        }
+
+        if (mRenderers[rendererIndex] == null || mRenderers[rendererIndex].mediaTracks == null || mRenderers[rendererIndex].sortedTracks == null) {
+            Log.e(TAG, "Renderer isn't initialized. Waiting for later selection...");
+            return;
+        }
+
+        // enable renderer
+        mRenderers[rendererIndex].isDisabled = false;
+
+        MediaTrack matchedTrack = findBestMatch(track);
+        
+        setSelection(matchedTrack.rendererIndex, matchedTrack.groupIndex, matchedTrack.trackIndex);
+
+        // save immediately
+        applyOverride(rendererIndex);
+    }
+
+    /**
+     *  Video/audio tracks should be selected at this point.<br/>
+     *  Reselect if not done yet.
+     */
+    public synchronized void fixTracksSelection() {
+        for (MediaTrack track : mSelectedTracks) {
+            if (track == null || track.rendererIndex == RENDERER_INDEX_SUBTITLE) {
+                continue;
+            }
+
+            if (!hasSelection(track.rendererIndex)) {
+                Log.e(TAG, "Oops. Track %s isn't selected before. Fixing...", track.rendererIndex);
+                selectTrack(track);
+            }
+        }
+    }
+
+    public synchronized void setTrackSelector(DefaultTrackSelector selector) {
+        Log.d(TAG, "Initializing TrackSelector...");
+        mTrackSelector = selector;
+
+        if (selector instanceof RestoreTrackSelector) {
+            ((RestoreTrackSelector) selector).setOnTrackSelectCallback(this);
+        }
+    }
+
+    public synchronized void release() {
+        if (mTrackSelector != null) {
+            Log.d(TAG, "Destroying TrackSelector...");
+            if (mTrackSelector instanceof RestoreTrackSelector) {
+                ((RestoreTrackSelector) mTrackSelector).setOnTrackSelectCallback(null);
+            }
+            mTrackSelector = null;
+        }
+
+        invalidate();
+    }
+
+    public synchronized void setMergedSource(boolean mergedSource) {
+        mIsMergedSource = mergedSource;
+    }
+
+    /**
+     * Shorts must always use the original audio track. Toggling this invalidates cached tracks
+     * so dubbed tracks are filtered out for the next track selection.
+     */
+    public synchronized void setShortsMode(boolean shortsMode) {
+        if (mIsShortsMode != shortsMode) {
+            mIsShortsMode = shortsMode;
+            invalidate();
+            if (shortsMode) {
+                // Shorts always start from automatic original-audio selection. Drop any saved
+                // explicit audio track/override from a long video.
+                mSelectedTracks[RENDERER_INDEX_AUDIO] = MediaTrack.forRendererIndex(RENDERER_INDEX_AUDIO);
+                if (mTrackSelector != null) {
+                    mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
+                            .clearSelectionOverrides(RENDERER_INDEX_AUDIO));
+                }
+            }
+        }
+    }
+
+    private MediaTrack findBestMatch(MediaTrack originTrack) {
+        Log.d(TAG, "findBestMatch: Starting: " + originTrack.format);
+
+        Renderer renderer = mRenderers[originTrack.rendererIndex];
+
+        MediaTrack result = createAutoSelection(originTrack.rendererIndex);
+
+        // Default audio selection (NO_AUDIO/auto or codec-less preset) and every audio
+        // selection in Shorts mode: choose the best compatible stream for this device.
+        if (renderer != null && shouldUseBestAudioSelection(originTrack, mIsShortsMode)) {
+            MediaTrack best = findBestDefaultAudioTrack(renderer.mediaTracks);
+            if (best != null) {
+                Log.d(TAG, "findBestMatch: Found best audio: " + best.format);
+                return best;
+            }
+        }
+
+        if (originTrack.format != null) { // not auto selection
+            MediaTrack prevResult;
+            MediaTrack tmpResult = null;
+
+            MediaTrack[][] mediaTracks = filterByLanguage(renderer.mediaTracks, originTrack);
+
+            outerloop:
+            for (int groupIndex = 0; groupIndex < mediaTracks.length; groupIndex++) {
+                prevResult = result;
+
+                // Very rare NPE fix
+                MediaTrack[] trackGroup = mediaTracks[groupIndex];
+
+                if (trackGroup == null) {
+                    Log.e(TAG, "Track selection error. Media track group %s is empty.", groupIndex);
+                    continue;
+                }
+
+                for (MediaTrack mediaTrack : trackGroup) {
+                    if (mediaTrack == null || hasPlaybackGlitch(mediaTrack)) {
+                        continue;
+                    }
+
+                    // Fix muted audio on stream with higher bitrate than the target
+                    if (tmpResult == null) {
+                        tmpResult = mediaTrack;
+                    }
+
+                    int bounds = originTrack.inBounds(mediaTrack);
+
+                    // Multiple ru track fix (same id!) Example: https://www.youtube.com/watch?v=l3htINlc2ic
+                    if (bounds == 0 && MediaTrack.bitrateEquals(originTrack, mediaTrack)) {
+                        result = mediaTrack;
+                        break outerloop;
+                    }
+
+                    if (bounds >= 0) {
+                        int compare = mediaTrack.compare(result);
+
+                        //if (compare == 0) {
+                        //    if (MediaTrack.codecEquals(mediaTrack, originTrack)) {
+                        //        result = mediaTrack;
+                        //    }
+                        //} else if (compare > 0) {
+                        //    if (!MediaTrack.preferByCodec(result, mediaTrack)) {
+                        //        result = mediaTrack;
+                        //    }
+                        //}
+
+                        if (compare == 0 && MediaTrack.preferByDrc(originTrack, result, mediaTrack)) {
+                            if (MediaTrack.codecEquals(mediaTrack, originTrack)) {
+                                result = mediaTrack;
+                            } else if (!MediaTrack.codecEquals(result, originTrack) &&
+                                    !MediaTrack.preferByCodec(result, mediaTrack)) {
+                                result = mediaTrack;
+                            }
+                        } else if (compare > 0) {
+                            if (!MediaTrack.preferByCodec(result, mediaTrack)) {
+                                result = mediaTrack;
+                            }
+                        }
+                    }
+                }
+
+                // Don't let change the codec beside needed one.
+                // Handle situation where same codecs in different groups (e.g. subtitles).
+                if (MediaTrack.codecEquals(result, originTrack)) {
+                    if (MediaTrack.codecEquals(prevResult, originTrack) && prevResult.compare(result) > 0) {
+                        result = prevResult;
+                    }
+                } else if (MediaTrack.codecEquals(prevResult, originTrack)) {
+                    result = prevResult;
+                } else if (prevResult.compare(result) == 0) { // Formats are the same except the codecs
+                    if (MediaTrack.preferByCodec(prevResult, result)) {
+                        result = prevResult;
+                    }
+                }
+            }
+
+            // Fix muted audio/video on stream with higher bitrate than the target
+            if ((result instanceof AudioTrack || result instanceof VideoTrack) && result.isEmpty() && tmpResult != null) {
+                result = tmpResult;
+            }
+        }
+
+        Log.d(TAG, "findBestMatch: Found: " + result.format);
+
+        return result;
+    }
+
+    private void applyOverride(int rendererIndex) {
+        Renderer renderer = mRenderers[rendererIndex];
+
+        if (renderer == null) {
+            return;
+        }
+
+        mTrackSelector.setParameters(mTrackSelector.buildUponParameters().setRendererDisabled(rendererIndex, renderer.isDisabled));
+
+        MediaTrack selectedTrack = renderer.selectedTrack;
+
+        // Audio is always matched through the callback on every source change. Pinning a group/track
+        // index with a selection override leaks the previous video's track layout into the next
+        // video (or Short), which can select a dubbed track or disable audio.
+        boolean pinOverride = rendererIndex != RENDERER_INDEX_AUDIO;
+
+        if (pinOverride && selectedTrack != null && selectedTrack.groupIndex != -1) {
+            Log.d(TAG, "Setting override for renderer %s, group %s, track %s...", rendererIndex, selectedTrack.groupIndex, selectedTrack.trackIndex);
+
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters().setSelectionOverride(
+                    rendererIndex, renderer.trackGroups, new SelectionOverride(selectedTrack.groupIndex, selectedTrack.trackIndex)
+            ));
+        } else if (pinOverride) {
+            Log.e(TAG, "Something went wrong. Selected track not found for renderer=%s", rendererIndex);
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters().clearSelectionOverrides(rendererIndex)); // Auto quality button selected
+        } else {
+            mTrackSelector.setParameters(mTrackSelector.buildUponParameters().clearSelectionOverrides(rendererIndex));
+        }
+    }
+
+    private MediaTrack createAutoSelection(int rendererIndex) {
+        return MediaTrack.forRendererIndex(rendererIndex);
+    }
+
+    private boolean hasSelection(int rendererIndex) {
+        return mRenderers[rendererIndex] != null && mRenderers[rendererIndex].selectedTrack != null;
+    }
+
+    /**
+     * Trying to filter languages preferred by the user
+     */
+    private MediaTrack[][] filterByLanguage(MediaTrack[][] trackGroupList, MediaTrack originTrack) {
+        if (!(originTrack instanceof AudioTrack) || trackGroupList.length <= 2) { // non-translated list has max 2 groups
+            return trackGroupList;
+        }
+
+        String audioLanguage = fixLangCode(PlayerData.instance(mContext).getAudioLanguage());
+
+        String resultLanguage = null;
+        String originLanguage = null;
+
+        if (originTrack.format != null && !TextUtils.isEmpty(originTrack.format.language)) {
+            originLanguage = originTrack.format.language;
+        }
+
+        if (originTrack.isSaved) {
+            resultLanguage = TextUtils.isEmpty(audioLanguage) ? null : audioLanguage; // None/Default selection ("")
+            originLanguage = null; // fallback to the default language
+        }
+
+        List<MediaTrack[]> resultTracks = null;
+        List<MediaTrack[]> originTracks = null;
+        List<MediaTrack[]> resultTracksFallback = null;
+
+        //// Tracks are grouped by the language/formats
+        //for (MediaTrack[] trackGroup : trackGroupList) {
+        //    if (trackGroup != null && trackGroup.length >= 1) {
+        //        MediaTrack mediaTrack = null;
+        //
+        //        // All tracks in the group have same language. Pick up first non empty.
+        //        for (MediaTrack track : trackGroup) {
+        //            if (track != null) {
+        //                mediaTrack = track;
+        //                break;
+        //            }
+        //        }
+        //
+        //        if (mediaTrack != null && mediaTrack.format != null) {
+        //            if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
+        //                if (resultTracks == null) {
+        //                    resultTracks = new ArrayList<>();
+        //                }
+        //
+        //                resultTracks.add(trackGroup);
+        //            } else if (originLanguage != null && Helpers.startsWith(mediaTrack.format.language, originLanguage)) {
+        //                if (originTracks == null) {
+        //                    originTracks = new ArrayList<>();
+        //                }
+        //
+        //                originTracks.add(trackGroup);
+        //            } else if (Helpers.contains(mediaTrack.format.language, DEFAULT_LANGUAGE)) { // original, descriptive, dubbed, secondary
+        //                if (resultTracksFallback == null) {
+        //                    resultTracksFallback = new ArrayList<>();
+        //                }
+        //
+        //                resultTracksFallback.add(trackGroup);
+        //            }
+        //        }
+        //    }
+        //}
+
+        // Tracks are grouped by the language/formats
+        for (MediaTrack[] trackGroup : trackGroupList) {
+            if (trackGroup != null && trackGroup.length >= 1) {
+                List<MediaTrack> resultGroup = null;
+                List<MediaTrack> originGroup = null;
+                List<MediaTrack> fallbackGroup = null;
+                for (MediaTrack mediaTrack : trackGroup) {
+                    if (mediaTrack == null || mediaTrack.format == null) {
+                         continue;
+                    }
+
+                    if (resultLanguage != null && Helpers.startsWith(mediaTrack.format.language, resultLanguage)) { // en-us
+                        if (resultGroup == null) {
+                            resultGroup = new ArrayList<>();
+                        }
+
+                        resultGroup.add(mediaTrack);
+                    } else if (originLanguage != null && Helpers.startsWith(mediaTrack.format.language, originLanguage)) {
+                        if (originGroup == null) {
+                            originGroup = new ArrayList<>();
+                        }
+
+                        originGroup.add(mediaTrack);
+                    } else if (Helpers.contains(mediaTrack.format.language, DEFAULT_LANGUAGE)) { // original, descriptive, dubbed, secondary
+                        if (fallbackGroup == null) {
+                            fallbackGroup = new ArrayList<>();
+                        }
+
+                        fallbackGroup.add(mediaTrack);
+                    }
+                }
+
+                if (resultGroup != null) {
+                    if (resultTracks == null) {
+                        resultTracks = new ArrayList<>();
+                    }
+                    resultTracks.add(resultGroup.toArray(new MediaTrack[0]));
+                }
+
+                if (originGroup != null) {
+                    if (originTracks == null) {
+                        originTracks = new ArrayList<>();
+                    }
+                    originTracks.add(originGroup.toArray(new MediaTrack[0]));
+                }
+
+                if (fallbackGroup != null) {
+                    if (resultTracksFallback == null) {
+                        resultTracksFallback = new ArrayList<>();
+                    }
+                    resultTracksFallback.add(fallbackGroup.toArray(new MediaTrack[0]));
+                }
+            }
+        }
+
+        if (resultTracks != null && !resultTracks.isEmpty()) {
+            return resultTracks.toArray(new MediaTrack[0][]);
+        }
+
+        if (originTracks != null && !originTracks.isEmpty()) {
+            return originTracks.toArray(new MediaTrack[0][]);
+        }
+
+        if (resultTracksFallback != null && !resultTracksFallback.isEmpty()) {
+            return resultTracksFallback.toArray(new MediaTrack[0][]);
+        }
+
+        return trackGroupList;
+    }
+
+    // Track array manipulation.
+    private static int[] getTracksAdding(SelectionOverride override, int addedTrack) {
+        int[] tracks = override.tracks;
+        tracks = Arrays.copyOf(tracks, tracks.length + 1);
+        tracks[tracks.length - 1] = addedTrack;
+        return tracks;
+    }
+
+    private static int[] getTracksRemoving(SelectionOverride override, int removedTrack) {
+        int[] tracks = new int[override.length - 1];
+        int trackCount = 0;
+        for (int i = 0; i < tracks.length + 1; i++) {
+            int track = override.tracks[i];
+            if (track != removedTrack) {
+                tracks[trackCount++] = track;
+            }
+        }
+        return tracks;
+    }
+
+    /**
+     * Get the number of tracks with the same resolution.
+     * <p>I assume that the tracks already have been sorted in descendants order. <br/>
+     * <p>Details: source metadata builder
+     * @param group the group
+     * @param trackIndex current track in group
+     * @return
+     */
+    private int getRelatedTrackOffsets(TrackGroup group, int trackIndex) {
+        int prevHeight = 0;
+        int offset = 0;
+        for (int i = trackIndex; i > 0; i--) {
+            Format format = group.getFormat(i);
+            if (prevHeight == 0) {
+                prevHeight = format.height;
+            } else if (prevHeight == format.height) {
+                offset++;
+            } else {
+                break;
+            }
+        }
+        return offset;
+    }
+
+    private static class Renderer {
+        public boolean isDisabled;
+        public TrackGroupArray trackGroups;
+        public MediaTrack[][] mediaTracks;
+        public SortedSet<MediaTrack> sortedTracks;
+        public MediaTrack selectedTrack;
+    }
+
+    private static class MediaTrackFormatComparator implements Comparator<MediaTrack> {
+        @Override
+        public int compare(MediaTrack mediaTrack1, MediaTrack mediaTrack2) {
+            Format format1 = mediaTrack1.format;
+            Format format2 = mediaTrack2.format;
+
+            if (format1 == null) { // assume it's auto option
+                return -1;
+            }
+
+            if (format2 == null) { // assume it's auto option
+                return 1;
+            }
+
+            // sort subtitles/audio tracks by language code
+            if (format1.language != null && format2.language != null) {
+                int result = format1.language.compareTo(format2.language);
+                if (result != 0) {
+                    return result;
+                }
+            }
+
+            int leftVal = format2.width + (int) format2.frameRate + MediaTrack.getCodecWeight(format2.codecs);
+            int rightVal = format1.width + (int) format1.frameRate + MediaTrack.getCodecWeight(format1.codecs);
+
+            int delta = leftVal - rightVal;
+            if (delta == 0) {
+                int delta2 = format2.bitrate - format1.bitrate;
+                return delta2 == 0 ? 1 : delta2; // NOTE: don't return 0 or track will be removed
+            }
+
+            return delta;
+        }
+    }
+
+    private boolean isTrackUnique(MediaTrack mediaTrack) {
+        if (!mIsMergedSource) {
+            return true;
+        }
+
+        Format format = mediaTrack.format;
+
+        // Remove hls un-complete formats altogether
+        if (format.codecs == null || format.codecs.isEmpty() || format.bitrate <= 0) {
+            return false;
+        }
+
+        String hdrTag = TrackSelectorUtil.isHdrFormat(format) ? "hdr" : "";
+
+        String formatId = format.width + format.height + format.frameRate + format.sampleMimeType + hdrTag + format.language;
+
+        Integer bitrate = mBlacklist.get(formatId);
+
+        //if (bitrate == null || (bitrate < format.bitrate || mediaTrack instanceof AudioTrack)) {
+        //  mBlacklist.put(formatId, format.bitrate + 500_000);
+        //  return true;
+        //}
+
+        if (bitrate == null || bitrate < format.bitrate || (mediaTrack instanceof AudioTrack && Math.abs(bitrate - format.bitrate) > 10_000)) {
+            int diff = mediaTrack instanceof AudioTrack ? 0 : 500_000; // video bitrate min diff
+            mBlacklist.put(formatId, format.bitrate + diff);
+            return true;
+        }
+
+        return false;
+    }
+
+    private String fixLangCode(String langCode) {
+        if (langCode == null) {
+            return null;
+        }
+
+        switch (langCode) {
+            case "in": // Wrong Indonesian
+                return "id"; // Correct Indonesian
+            default:
+                return langCode;
+        }
+    }
+
+    public synchronized MediaTrack getSelectedTrack(int rendererIndex) {
+        Renderer renderer = mRenderers[rendererIndex];
+
+        if (renderer == null) {
+            return null;
+        }
+
+        return renderer.selectedTrack;
+    }
+
+    private static boolean hasPlaybackGlitch(MediaTrack mediaTrack) {
+        // Shorts on Fire TV Cube has green screen or crashed
+        return mediaTrack.isAV1Codec()
+                && !TrackSelectorUtil.isWideScreen(mediaTrack.format)
+                && Helpers.equals(Helpers.getDeviceName(), "AFTGAZL (gazelle)");
+    }
+}

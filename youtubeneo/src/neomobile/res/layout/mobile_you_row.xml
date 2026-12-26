@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YouTube Neo "You" tab: profile header, shortcuts, menu and explore rows. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/mobile_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="16dp">
+
+        <LinearLayout
+            android:id="@+id/yn_you_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:paddingTop="52dp"
+            android:paddingBottom="24dp"
+            android:visibility="gone">
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="112dp"
+                android:layout_height="112dp"
+                android:layout_marginBottom="56dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_yn_folder_empty"
+                app:tint="@color/mobile_text_primary"
+                android:contentDescription="@null" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:gravity="center"
+                android:text="@string/yn_you_empty_title"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:lineSpacingExtra="2dp"
+                android:maxWidth="264dp"
+                android:text="@string/yn_you_empty_body"
+                android:textColor="@color/mobile_text_secondary"
+                android:textSize="16sp" />
+            <Button
+                android:id="@+id/yn_you_empty_sign_in"
+                style="@style/YnPillButton"
+                android:layout_marginTop="28dp"
+                android:text="@string/yn_sign_in" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_row_downloads_guest"
+            style="@style/YnMenuRow">
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_yn_download" />
+            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_downloads" />
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowChevron" />
+        </LinearLayout>
+
+        <!-- Profile header -->
+        <LinearLayout
+            android:id="@+id/yn_you_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:padding="16dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?android:attr/selectableItemBackground">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/yn_you_avatar"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
+                android:background="@drawable/mobile_avatar_placeholder"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_shorts_nav_you"
+                android:contentDescription="@null" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="16dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/yn_you_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/yn_you_signed_out"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/yn_you_email"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/yn_you_sign_in_prompt"
+                    android:textColor="@color/mobile_text_secondary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_yn_chevron"
+                app:tint="@color/mobile_text_secondary"
+                android:contentDescription="@null" />
+        </LinearLayout>
+
+        <!-- Shortcuts -->
+        <LinearLayout
+            android:id="@+id/yn_you_shortcuts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="8dp">
+
+            <LinearLayout
+                android:id="@+id/yn_shortcut_history"
+                style="@style/YnShortcut">
+                <androidx.appcompat.widget.AppCompatImageView style="@style/YnShortcutIcon" android:src="@drawable/ic_yn_history" />
+                <TextView style="@style/YnShortcutLabel" android:text="@string/yn_you_history" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/yn_shortcut_playlists"
+                style="@style/YnShortcut">
+                <androidx.appcompat.widget.AppCompatImageView style="@style/YnShortcutIcon" android:src="@drawable/ic_shorts_nav_playlists" />
+                <TextView style="@style/YnShortcutLabel" android:text="@string/yn_you_playlists" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/yn_shortcut_videos"
+                style="@style/YnShortcut">
+                <androidx.appcompat.widget.AppCompatImageView style="@style/YnShortcutIcon" android:src="@drawable/ic_yn_video" />
+                <TextView style="@style/YnShortcutLabel" android:text="@string/yn_you_your_videos" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/yn_shortcut_downloads"
+                style="@style/YnShortcut">
+                <androidx.appcompat.widget.AppCompatImageView style="@style/YnShortcutIcon" android:src="@drawable/ic_yn_download" />
+                <TextView style="@style/YnShortcutLabel" android:text="@string/yn_you_downloads" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:id="@+id/yn_you_divider"
+            style="@style/YnDivider" />
+
+        <LinearLayout
+            android:id="@+id/yn_row_notifications"
+            style="@style/YnMenuRow">
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_yn_bell" />
+            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_notifications" />
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowChevron" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_row_subscriptions"
+            style="@style/YnMenuRow">
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_shorts_nav_subs_outline" />
+            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_tab_subscriptions" />
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowChevron" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/yn_row_settings"
+            style="@style/YnMenuRow">
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_yn_settings_outline" />
+            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_settings" />
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowChevron" />
+        </LinearLayout>
+
+
+        <LinearLayout
+            android:id="@+id/yn_row_about"
+            style="@style/YnMenuRow">
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowIcon" android:src="@drawable/ic_drawer_about" />
+            <TextView style="@style/YnMenuRowLabel" android:text="@string/yn_you_about" />
+            <androidx.appcompat.widget.AppCompatImageView style="@style/YnMenuRowChevron" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

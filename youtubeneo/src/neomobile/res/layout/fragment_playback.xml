@@ -1,0 +1,812 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    neomobile override of the player activity content (main: a bare full-screen PlaybackFragment).
+
+    Adds an upright/portrait mode: the player fragment is constrained to a 16:9 strip at the top
+    and a below-video panel (title + channel + up-next list) fills the rest. The constraints are
+    switched at runtime by MobilePlaybackFragment.applyMobileLayout() — this XML's defaults are
+    the full-screen (landscape / Shorts / PiP) state so the player looks unchanged until the
+    portrait state is explicitly applied. The fragment class is the mobile subclass which feeds
+    the panel; the tag must stay @string/playback_tag (PlaybackActivity looks the fragment up by
+    tag and checks instanceof PlaybackFragment).
+-->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mobile_playback_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@android:color/black">
+
+    <fragment
+        android:id="@+id/playback_controls_fragment"
+        android:name="com.youtubeneo.app.mobile.ui.playback.MobilePlaybackFragment"
+        android:tag="@string/playback_tag"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
+
+    <!--
+        Shorts pager filmstrip posters: full-screen thumbnails of the previous / next Short.
+        Parked one screen-height above / below and slid in with the drag (see
+        MobilePlaybackFragment.setShortsPageTranslation). Hidden except during an active swipe.
+    -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/mobile_shorts_prev_poster"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:background="@android:color/black"
+        android:visibility="invisible"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/mobile_shorts_next_poster"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:scaleType="centerCrop"
+        android:background="@android:color/black"
+        android:visibility="invisible"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!--
+        Shorts overlay: bottom-right action rail (like / comments / share only,
+        like m.youtube.com/shorts). Anchored to the bottom-right of the video area.
+        The avatar + Subscribe live in the black info block below the video.
+    -->
+    <include
+        layout="@layout/mobile_shorts_action_rail"
+        android:id="@+id/mobile_shorts_action_rail"
+        android:layout_width="56dp"
+        android:layout_height="wrap_content"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        android:layout_marginEnd="0dp"
+        android:layout_marginBottom="56dp" />
+
+    <!--
+        Shorts top spacer: plain black band above the video. No controls at all in Shorts: no
+        back arrow, no logo, no title, no search and no three-dot menu. Shown only in Shorts;
+        the video is constrained below this band.
+    -->
+    <View
+        android:id="@+id/mobile_shorts_top_bar"
+        android:layout_width="0dp"
+        android:layout_height="52dp"
+        android:background="@android:color/black"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!--
+        Player back button for non-Shorts layouts (Classic style). Hidden in Shorts, where the
+        header has no back arrow (like m.youtube.com/shorts); the system Back still works there.
+    -->
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/mobile_shorts_back_btn"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:src="@drawable/ic_shorts_back"
+        android:background="@android:color/transparent"
+        android:scaleType="center"
+        android:visibility="visible"
+        android:contentDescription="@string/mobile_back"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
+        app:layout_constraintTop_toTopOf="@id/playback_controls_fragment"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="4dp" />
+
+    <!--
+        Shorts overlay: centred play/pause indicator (not interactive — tap-anywhere logic in
+        MobilePlaybackFragment.handleShortsTouchEvent shows/fades this icon on each tap).
+    -->
+    <androidx.appcompat.widget.AppCompatImageView
+        android:id="@+id/mobile_shorts_play_pause_btn"
+        android:layout_width="72dp"
+        android:layout_height="72dp"
+        android:src="@drawable/ic_shorts_play"
+        android:scaleType="center"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="invisible"
+        app:layout_constraintTop_toTopOf="@id/playback_controls_fragment"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment" />
+
+    <!--
+        Modern player chrome (#46, Modern + Tap to pause styles): top bar, centre controls, time,
+        seek bar and the landscape action row, over the video. See mobile_modern_chrome.xml.
+    -->
+    <include
+        layout="@layout/mobile_modern_chrome"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="@id/playback_controls_fragment"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment" />
+
+    <!--
+        Shorts bottom-left info block, like m.youtube.com/shorts:
+        avatar + channel handle/name + Subscribe pill on one row, description below.
+        Sits in the black block below the video (video ends above this block, like the
+        reference). Always visible in Shorts; hidden outside Shorts.
+    -->
+    <LinearLayout
+        android:id="@+id/mobile_shorts_info_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:paddingLeft="20dp"
+        android:paddingRight="20dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp"
+        android:background="@android:color/black"
+        app:layout_constraintTop_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/mobile_shorts_progress">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mobile_shorts_channel_btn"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/avatar_circle_bg"
+                android:scaleType="centerCrop"
+                android:src="@drawable/mobile_avatar_placeholder"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="@string/mobile_shorts_channel" />
+
+            <TextView
+                android:id="@+id/shorts_bar_channel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="8dp"
+                android:maxWidth="140dp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@android:color/white"
+                android:textSize="15sp"
+                android:maxLines="1"
+                android:ellipsize="end" />
+
+            <TextView
+                android:id="@+id/mobile_shorts_subscribe_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="30dp"
+                android:layout_marginStart="0dp"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                android:gravity="center"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/action_subscribe"
+                android:textColor="#FF0F0F0F"
+                android:textSize="13sp"
+                android:background="@drawable/bg_yn_shorts_subscribe"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/shorts_bar_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            android:singleLine="true"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+    </LinearLayout>
+
+    <!-- Thin Shorts progress line with a red dot at the current position (reference style).
+         The view is 12dp tall so the dot fits; the 3dp line is drawn centred inside it.
+         Solid background, same colour as the bottom nav bar: the band around the line must not
+         be transparent, or whatever sits behind the player shows through it. -->
+    <com.youtubeneo.app.mobile.ui.playback.ShortsProgressBar
+        android:id="@+id/mobile_shorts_progress"
+        android:layout_width="0dp"
+        android:layout_height="12dp"
+        android:background="#FF0F0F0F"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/mobile_shorts_nav_bar"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/mobile_below_video_panel"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:orientation="vertical"
+        android:background="@color/mobile_background"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+
+        <!-- Title row; tapping it toggles the description below (chevron flips). -->
+        <LinearLayout
+            android:id="@+id/mobile_video_title_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="12dp"
+            android:background="?android:attr/selectableItemBackground">
+
+            <TextView
+                android:id="@+id/mobile_video_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:maxLines="2"
+                android:ellipsize="end" />
+
+            <!-- Full-screen shortcut; Classic style only (Modern has its own button on the video; #62). -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mobile_video_fullscreen"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/ic_modern_fullscreen"
+                app:tint="@color/mobile_text_secondary"
+                android:background="@drawable/bg_borderless_feedback"
+                android:contentDescription="@string/mobile_player_fullscreen"
+                android:visibility="gone" />
+
+            <!-- App Settings shortcut; shown in the Classic style only (Modern has it in the gear sheet). -->
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/mobile_video_settings"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:padding="8dp"
+                android:layout_marginStart="4dp"
+                android:src="@drawable/ic_modern_settings"
+                app:tint="@color/mobile_text_secondary"
+                android:background="@drawable/bg_borderless_feedback"
+                android:contentDescription="@string/header_settings"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/mobile_video_expand"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="12dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/mobile_text_secondary"
+                android:textSize="26sp"
+                android:text="▾" />
+        </LinearLayout>
+
+        <!--
+            Stats line under the title (YouTube-style): collapsed = "31k views  20 hr ago  #tag",
+            expanded = "33,024 views  11 Oct 2026  #tag". Tap toggles the description; the hashtag
+            is a link.
+        -->
+        <TextView
+            android:id="@+id/mobile_video_info"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="4dp"
+            android:textColor="@color/mobile_text_secondary"
+            android:textSize="14sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/mobile_video_description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="16sp"
+            android:lineSpacingExtra="4dp"
+            android:maxLines="12"
+            android:scrollbars="vertical"
+            android:visibility="gone" />
+
+        <!-- Cards for YouTube videos linked from the description (visible while it is expanded). -->
+        <LinearLayout
+            android:id="@+id/mobile_video_link_cards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
+        <!--
+            Meta block: a 2-row grid. Row 1 = channel name | views; row 2 = subscribers | like/dislike.
+            Fixed line heights (26dp / 24dp) on both columns guarantee the rows line up across the
+            gap; the avatar spans both rows and is vertically centred against them.
+        -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="12dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="10dp">
+
+            <LinearLayout
+                android:id="@+id/mobile_video_channel_row"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="?android:attr/selectableItemBackground">
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/mobile_video_channel_avatar"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
+                    android:background="@drawable/avatar_circle_bg"
+                    android:scaleType="centerCrop"
+                    android:contentDescription="@string/channel_avatar"
+                    android:layout_marginEnd="12dp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/mobile_video_channel"
+                        android:layout_width="match_parent"
+                        android:layout_height="28dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/mobile_text_primary"
+                        android:textSize="18sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+
+                    <TextView
+                        android:id="@+id/mobile_video_subs"
+                        android:layout_width="match_parent"
+                        android:layout_height="26dp"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/mobile_text_secondary"
+                        android:textSize="15sp"
+                        android:maxLines="1"
+                        android:ellipsize="end" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="12dp"
+                android:gravity="end">
+
+                <TextView
+                    android:id="@+id/mobile_video_views"
+                    android:layout_width="wrap_content"
+                    android:layout_height="28dp"
+                    android:gravity="center_vertical|end"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="17sp"
+                    android:maxLines="1" />
+
+                <!-- Like/dislike replace the plain stats text — tappable, count turns blue when active. -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="26dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical|end">
+
+                    <LinearLayout
+                        android:id="@+id/mobile_video_like_btn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:minWidth="48dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="12dp"
+                        android:background="@drawable/bg_borderless_feedback">
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/mobile_video_like_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_shorts_like"
+                            app:tint="@color/mobile_text_primary"
+                            android:contentDescription="@string/action_like" />
+
+                        <TextView
+                            android:id="@+id/mobile_video_like_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:textSize="13sp"
+                            android:textColor="@color/mobile_text_secondary"
+                            android:maxLines="1" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/mobile_video_dislike_btn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="match_parent"
+                        android:minWidth="44dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:background="@drawable/bg_borderless_feedback">
+
+                        <androidx.appcompat.widget.AppCompatImageView
+                            android:id="@+id/mobile_video_dislike_icon"
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:src="@drawable/ic_shorts_dislike"
+                            app:tint="@color/mobile_text_primary"
+                            android:contentDescription="@string/action_dislike" />
+
+                        <TextView
+                            android:id="@+id/mobile_video_dislike_count"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:textSize="13sp"
+                            android:textColor="@color/mobile_text_secondary"
+                            android:maxLines="1" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Actions under the video (YouTube-style), so they don't hide in the player settings sheet. -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none"
+            android:overScrollMode="never">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="10dp">
+
+                <TextView
+                    android:id="@+id/mobile_video_subscribe_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_subscribe_pill"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/action_subscribe"
+                    android:textColor="@color/mobile_background"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/mobile_video_bell_btn"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/settings_notifications"
+                    app:tint="@color/mobile_text_primary"
+                    android:contentDescription="@string/notification_bell"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/mobile_video_share_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/mobile_player_share"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/mobile_video_save_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/mobile_player_save_short"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/mobile_video_queue_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="8dp"
+                    android:background="@drawable/bg_mobile_panel_pill"
+                    android:gravity="center"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp"
+                    android:text="@string/mobile_player_queue"
+                    android:textColor="@color/mobile_text_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Comments entry point: opens the in-panel comments (live chat on live streams). -->
+        <LinearLayout
+            android:id="@+id/mobile_video_comments_card"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_mobile_panel_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:id="@+id/mobile_video_comments_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/mobile_player_comments"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/mobile_video_comments_arrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="›"
+                android:textColor="@color/mobile_text_secondary"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <!-- Read-only live chat (live streams only; shown/hidden by MobileLiveChat). -->
+        <include
+            android:id="@+id/mobile_live_chat_portrait"
+            layout="@layout/mobile_live_chat_view"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="2"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/mobile_panel_divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/mobile_divider" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/mobile_up_next_list"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:paddingTop="6dp" />
+    </LinearLayout>
+
+    <!-- Landscape / full-screen live chat: a translucent side overlay (MobileLiveChat). -->
+    <include
+        android:id="@+id/mobile_live_chat_landscape"
+        layout="@layout/mobile_live_chat_view"
+        android:layout_width="280dp"
+        android:layout_height="0dp"
+        android:background="#66000000"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+    <!--
+        In-player bottom navigation, aligned with the shell bottom nav
+        (Home / Shorts / Subscriptions / You, same icons and labels).
+        Visible in Shorts (state 2); managed by MobilePlaybackFragment.applyMobileLayout().
+    -->
+    <LinearLayout
+        android:id="@+id/mobile_shorts_nav_bar"
+        android:layout_width="0dp"
+        android:layout_height="48dp"
+        android:orientation="horizontal"
+        android:visibility="gone"
+        android:background="@drawable/bg_shorts_nav"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout
+            android:id="@+id/shorts_nav_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@+id/shorts_nav_home_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_home_outline"/>
+            <TextView android:id="@+id/shorts_nav_home_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp" android:text="@string/yn_tab_home" android:textColor="#FFFFFFFF"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shorts_nav_shorts"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@+id/shorts_nav_shorts_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
+                android:src="@drawable/ic_yn_shorts"/>
+            <TextView android:id="@+id/shorts_nav_shorts_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp" android:text="@string/yn_tab_shorts" android:textColor="#FFFFFFFF"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shorts_nav_subscriptions"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@+id/shorts_nav_subs_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_subs_outline"/>
+            <TextView android:id="@+id/shorts_nav_subs_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp" android:text="@string/yn_tab_subscriptions" android:textColor="#FFFFFFFF"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/shorts_nav_you"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="?android:attr/selectableItemBackground">
+            <androidx.appcompat.widget.AppCompatImageView android:id="@+id/shorts_nav_you_icon"
+                android:layout_width="24dp" android:layout_height="24dp"
+                android:src="@drawable/ic_shorts_nav_you_outline"/>
+            <TextView android:id="@+id/shorts_nav_you_label"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="12sp" android:text="@string/yn_tab_you" android:textColor="#FFFFFFFF"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!--
+        Swipe gesture level indicator (#48): icon + level bar, shown while swiping volume
+        (right half) or brightness (left half) in the landscape player. Not interactive.
+    -->
+    <LinearLayout
+        android:id="@+id/mobile_swipe_indicator"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_modern_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="10dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/playback_controls_fragment"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/mobile_swipe_indicator_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_swipe_volume" />
+
+        <ProgressBar
+            android:id="@+id/mobile_swipe_indicator_level"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="140dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:max="100"
+            android:progressBackgroundTint="#66FFFFFF"
+            android:progressTint="@color/brand_accent" />
+    </LinearLayout>
+
+    <!-- Pinch to zoom label (#85): "Zoomed to fill" / "Original", shown briefly. Not interactive. -->
+    <TextView
+        android:id="@+id/mobile_zoom_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:background="@drawable/bg_modern_pill"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:textColor="#FFFFFFFF"
+        android:textSize="14sp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/playback_controls_fragment"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment" />
+
+    <!--
+        "Go live" pill (#151): shown over a live stream that is behind the live point, while the
+        player controls are up (all three styles). Positioned and driven by GoLiveButton.
+    -->
+    <com.youtubeneo.app.mobile.ui.playback.GoLivePill
+        android:id="@+id/mobile_go_live"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/playback_controls_fragment"
+        app:layout_constraintEnd_toEndOf="@id/playback_controls_fragment"
+        app:layout_constraintHorizontal_bias="1"
+        app:layout_constraintStart_toStartOf="@id/playback_controls_fragment" />
+
+    <!-- Modern player sheet (#46): settings actions / More videos, above everything else. -->
+    <include
+        layout="@layout/mobile_modern_sheet"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+</androidx.constraintlayout.widget.ConstraintLayout>

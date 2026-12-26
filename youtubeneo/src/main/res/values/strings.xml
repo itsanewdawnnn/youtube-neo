@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NOTE: Please don't translate this file. All strings have been moved to the common module.
+         These remaining Leanback sample/plumbing strings are intentionally not localized; marking
+         them untranslatable keeps lint honest instead of leaving false MissingTranslation errors. -->
+    <string translatable="false" name="app_name"><![CDATA[YouTube Neo]]></string>
+
+
+
+    <!-- Error messages -->
+
+
+    <!-- Global Search -->
+    <!-- The action label for global search -->
+
+    <!-- The label for use as a searchable item -->
+    <string translatable="false" name="search_label">Leanback API Demo</string>
+
+    <!-- The hint text that appears in the search box. -->
+    <string translatable="false" name="search_hint">Search for videos</string>
+
+    <!-- The description that will show up in the search settings for this source.  -->
+    <string translatable="false" name="settings_description">Leanback API Demo Videos</string>
+
+
+    <!-- Strings related to guided sequence activity -->
+    <string translatable="false" name="header_icon">Header icon</string>
+
+
+    <!-- Strings related to onboarding -->
+
+    <string translatable="false" name="playback_tag">PLAYBACK_TAG</string>
+
+    <!-- Vineyard -->
+    <string translatable="false" name="title_oops">Oops</string>
+    <string translatable="false" name="title_no_videos">No videos</string>
+    <string translatable="false" name="message_try_again">Try again?</string>
+    <string translatable="false" name="message_check_again">Check again?</string>
+    <string translatable="false" name="error_message_network_needed">Oops, you need a network connection to do that!</string>
+</resources>

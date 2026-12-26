@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- E-37: dedicated Profile / account screen. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/mobile_background">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/mobile_primary">
+
+        <androidx.appcompat.widget.AppCompatImageView
+            android:id="@+id/btn_back"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:padding="12dp"
+            android:src="@drawable/ic_yn_back"
+            app:tint="@color/mobile_text_primary"
+            android:contentDescription="@string/mobile_back"
+            android:background="?android:attr/selectableItemBackground" />
+
+        <TextView
+            android:id="@+id/profile_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="@color/mobile_text_primary"
+            android:textSize="20sp" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:padding="24dp">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/profile_avatar"
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:background="@drawable/mobile_avatar_placeholder"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_shorts_nav_you"
+                android:contentDescription="@null" />
+
+            <TextView
+                android:id="@+id/profile_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/yn_you_signed_out"
+                android:textColor="@color/mobile_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/profile_email"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/yn_you_sign_in_prompt"
+                android:textColor="@color/mobile_text_secondary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/profile_sign_in"
+                style="@style/YnPillButton"
+                android:layout_marginTop="28dp"
+                android:text="@string/yn_sign_in" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/profile_manage"
+                    style="@style/YnMenuRow">
+
+                    <TextView
+                        style="@style/YnMenuRowLabel"
+                        android:text="@string/mobile_profile_manage" />
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        style="@style/YnMenuRowChevron" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@color/mobile_divider" />
+
+                <LinearLayout
+                    android:id="@+id/profile_switch"
+                    style="@style/YnMenuRow">
+
+                    <TextView
+                        style="@style/YnMenuRowLabel"
+                        android:text="@string/mobile_profile_switch" />
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        style="@style/YnMenuRowChevron" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

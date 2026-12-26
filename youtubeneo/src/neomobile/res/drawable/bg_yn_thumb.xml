@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rounded thumbnail container (12dp, YouTube-style cards). Also gives the outline used
+     by android:clipToOutline="true" on the card's thumbnail frame. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/mobile_thumbnail_placeholder" />
+    <corners android:radius="12dp" />
+</shape>
